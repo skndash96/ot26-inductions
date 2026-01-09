@@ -1,8 +1,12 @@
 
+import { assert } from "console";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
-const SECRET_KEY = process.env.JWT_SECRET || "super-secret-key-change-this";
+const SECRET_KEY = process.env.JWT_SECRET;
+const COOKIE_NAME = "ot26_jwt"
+assert(SECRET_KEY, "JWT_SECRET not found");
+
 const key = new TextEncoder().encode(SECRET_KEY);
 
 export async function sign(payload: any) {
@@ -26,7 +30,7 @@ export async function verify(token: string) {
 
 export async function getSession() {
   const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
+  const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
   return await verify(token);
 }
@@ -34,7 +38,7 @@ export async function getSession() {
 export async function login(payload: any) {
   const token = await sign(payload);
   const cookieStore = await cookies();
-  cookieStore.set("token", token, {
+  cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     path: "/",
@@ -44,5 +48,5 @@ export async function login(payload: any) {
 
 export async function logout() {
   const cookieStore = await cookies();
-  cookieStore.delete("token");
+  cookieStore.delete(COOKIE_NAME);
 }

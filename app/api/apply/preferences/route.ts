@@ -8,7 +8,7 @@ import { isDeadlinePassed } from "@/lib/constants";
 import { z } from "zod";
 import { TEAMS } from "@/lib/constants";
 
-const teamIds = TEAMS.map(t => t.id) as [string, ...string[]];
+const teamIds = TEAMS.map(t => t.id) as string[];
 
 const PreferencesSchema = z.object({
   preferences: z.array(z.enum(teamIds)).min(3).max(3).refine((items) => new Set(items).size === 3, {
@@ -47,7 +47,7 @@ export const POST = async (request: NextRequest) => {
   const result = PreferencesSchema.safeParse(body);
 
   if (!result.success) {
-    return NextResponse.json({ error: result.error.message }, { status: 400 });
+    return NextResponse.json({ error: result.error.issues[0]?.message }, { status: 400 });
   }
 
   const { preferences, phoneNumber } = result.data;

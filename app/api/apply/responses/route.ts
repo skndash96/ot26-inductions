@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -7,7 +6,7 @@ import { eq, and } from "drizzle-orm";
 import { isDeadlinePassed, TEAMS } from "@/lib/constants";
 import { z } from "zod";
 
-const teamIds = TEAMS.map(t => t.id) as [string, ...string[]];
+const teamIds = TEAMS.map(t => t.id) as string[];
 
 const ResponseSchema = z.object({
   team_id: z.enum(teamIds),

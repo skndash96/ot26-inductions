@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAuth = async () => {
     try {
-      const res = await axios.get("/api/user/me"); // We need to implement this API
+      const res = await axios.get("/api/user/me");
       setUser(res.data.user);
     } catch (error) {
       setUser(null);
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    await axios.post("/api/auth/logout"); // Need to implement this too
+    await axios.post("/api/auth/logout");
     setUser(null);
     router.push("/");
   };
