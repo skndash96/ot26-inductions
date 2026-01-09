@@ -1,4 +1,3 @@
-
 import { pgTable, uuid, text, jsonb, timestamp } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -6,11 +5,9 @@ export const users = pgTable("users", {
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   gender: text("gender"),
-  rollNumber: text("roll_number").unique(),
   batch: text("batch"),
   phoneNumber: text("phone_number"),
   preferences: jsonb("preferences").$type<string[]>(), // Array of team IDs
-  role: text("role").default("user"), // 'user' or 'admin' just in case
   createdAt: timestamp("created_at").defaultNow(),
 });
 

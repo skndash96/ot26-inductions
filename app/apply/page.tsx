@@ -11,6 +11,7 @@ import { CheckCircle2, ArrowRight, Lock } from "lucide-react";
 export default function TeamSelectionPage() {
   const router = useRouter();
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deadlinePassed, setDeadlinePassed] = useState(false);
@@ -21,11 +22,14 @@ export default function TeamSelectionPage() {
       setDeadlinePassed(true);
     }
 
-    // Fetch existing preferences
+    // Fetch existing preferences and phone number
     axios.get("/api/apply/preferences")
       .then((res) => {
         if (res.data.preferences && Array.isArray(res.data.preferences)) {
           setSelectedTeams(res.data.preferences);
+        }
+        if (res.data.phoneNumber) {
+          setPhoneNumber(res.data.phoneNumber);
         }
       })
       .catch((err) => console.error(err))
@@ -55,14 +59,19 @@ export default function TeamSelectionPage() {
       toast.error("Please select exactly 3 teams.");
       return;
     }
+    const sanitizedPhoneNumber = phoneNumber.replace(/\s+/g, "");
+    if (!sanitizedPhoneNumber || !sanitizedPhoneNumber.startsWith("+") || sanitizedPhoneNumber.length < 12) {
+      toast.error("Please enter a valid phone number starting with '+' (e.g., +91...)");
+      return;
+    }
 
     setSaving(true);
     try {
-      await axios.post("/api/apply/preferences", { preferences: selectedTeams });
+      await axios.post("/api/apply/preferences", { preferences: selectedTeams, phoneNumber });
       toast.success("Preferences saved!");
       router.push("/apply/questions");
-    } catch (error) {
-      toast.error("Failed to save preferences.");
+    } catch (error: any) {
+      toast.error(error.response?.data?.error || "Failed to save preferences.");
     } finally {
       setSaving(false);
     }
@@ -73,11 +82,11 @@ export default function TeamSelectionPage() {
   return (
     <div className="min-h-screen bg-gray-50 p-6 md:p-12">
       <div className="max-w-4xl mx-auto space-y-8">
-        <header className="space-y-2">
+        <header className="space-y-4">
           <div className="flex justify-between items-start">
             <div>
               <h1 className="text-3xl font-bold tracking-tight text-gray-900">Select Your Teams</h1>
-              <p className="text-gray-600">Choose exactly 3 teams you are interested in joining. You can change this later.</p>
+              <p className="text-gray-600">Choose exactly 3 teams. <strong>The order of selection determines your preference ranking.</strong></p>
             </div>
             {deadlinePassed && (
               <div className="px-4 py-2 bg-red-100 text-red-700 rounded-lg flex items-center gap-2 font-semibold">
@@ -85,6 +94,21 @@ export default function TeamSelectionPage() {
                 Applications Closed
               </div>
             )}
+          </div>
+
+          {/* Phone Number Input */}
+          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-2 max-w-md">
+            <label htmlFor="phoneNumber" className="text-sm font-semibold text-gray-900 block">Contact Number</label>
+            <input
+              id="phoneNumber"
+              type="tel"
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              disabled={deadlinePassed}
+              placeholder="e.g., +91 98765 43210"
+              className="w-full p-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none disabled:bg-gray-100 disabled:text-gray-500 transition"
+            />
+            <p className="text-xs text-gray-500">We might contact you for interviews on this number.</p>
           </div>
         </header>
 
@@ -94,9 +118,38 @@ export default function TeamSelectionPage() {
           </div>
         )}
 
+        {/* Selected Rankings View */}
+        {!loading && selectedTeams.length > 0 && (
+          <div className="flex gap-4 p-4 bg-blue-50 border border-blue-100 rounded-xl overflow-x-auto">
+            {selectedTeams.map((teamId, index) => {
+              const team = TEAMS.find(t => t.id === teamId);
+              return (
+                <div key={teamId} className="flex-shrink-0 flex items-center gap-2 bg-white px-3 py-2 rounded-lg border border-blue-200 shadow-sm">
+                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold">{index + 1}</span>
+                  <span className="font-medium text-sm text-gray-900">{team?.name}</span>
+                  {!deadlinePassed && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); toggleTeam(teamId); }}
+                      className="ml-2 text-gray-400 hover:text-red-500"
+                    >
+                      &times;
+                    </button>
+                  )}
+                </div>
+              )
+            })}
+            {!deadlinePassed && selectedTeams.length < 3 && (
+              <div className="flex items-center text-sm text-gray-500 italic">
+                Select {3 - selectedTeams.length} more...
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {TEAMS.map((team) => {
             const isSelected = selectedTeams.includes(team.id);
+            const selectionIndex = selectedTeams.indexOf(team.id);
             const isDisabled = (!isSelected && selectedTeams.length >= 3) || deadlinePassed;
 
             return (
@@ -116,7 +169,11 @@ export default function TeamSelectionPage() {
                   <h3 className={clsx("font-bold text-lg", isSelected ? "text-blue-900" : "text-gray-900")}>
                     {team.name}
                   </h3>
-                  {isSelected && <CheckCircle2 className="w-6 h-6 text-blue-600" />}
+                  {isSelected && (
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white font-bold shadow-md">
+                      {selectionIndex + 1}
+                    </div>
+                  )}
                 </div>
                 <p className="text-gray-500 text-sm leading-relaxed">{team.description}</p>
                 <div className={clsx("absolute inset-0 rounded-xl ring-2 ring-blue-600 transition-opacity pointer-events-none", isSelected ? "opacity-100" : "opacity-0")}></div>
@@ -126,12 +183,13 @@ export default function TeamSelectionPage() {
         </div>
 
         <div className="flex justify-between items-center pt-8 bg-gray-50 sticky bottom-0 border-t border-gray-200 md:border-none md:relative z-10 pb-4 md:pb-0">
-          <span className="text-gray-500 font-medium">Selected: {selectedTeams.length} / 3</span>
+          <div className="flex flex-col">
+            <span className="text-gray-500 font-medium">Selected: {selectedTeams.length} / 3</span>
+            {!deadlinePassed && <span className="text-xs text-gray-400">Order based on selection</span>}
+          </div>
 
           {deadlinePassed ? (
             <button
-              onClick={() => router.push("/apply/questions")}
-              className="flex items-center gap-2 px-8 py-3 bg-gray-600 text-white rounded-lg font-semibold shadow-lg hover:bg-gray-700 transition"
             >
               View Questions (Read Only)
               <ArrowRight className="w-5 h-5" />

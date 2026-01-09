@@ -4,7 +4,15 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { responses } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
-import { isDeadlinePassed } from "@/lib/constants";
+import { isDeadlinePassed, TEAMS } from "@/lib/constants";
+import { z } from "zod";
+
+const teamIds = TEAMS.map(t => t.id) as [string, ...string[]];
+
+const ResponseSchema = z.object({
+  team_id: z.enum(teamIds),
+  answers: z.record(z.string(), z.any())
+});
 
 export const GET = async () => {
   const session = await getSession();
@@ -22,13 +30,14 @@ export const POST = async (request: NextRequest) => {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  // Expecting array of answers or single answer submission?
-  // Let's handle bulk submission or per team.
-  // Spec says "Persist answers per team".
-  // Let's accept { user_id, team_id, answers } structure as per spec but validated against session.
-
   const body = await request.json();
-  const { team_id, answers } = body;
+  const result = ResponseSchema.safeParse(body);
+
+  if (!result.success) {
+    return NextResponse.json({ error: "Invalid Request: " + result.error.issues[0].message }, { status: 400 });
+  }
+
+  const { team_id, answers } = result.data;
 
   // Remove existing for this team if any (re-submission / edit)
   await db.delete(responses).where(
