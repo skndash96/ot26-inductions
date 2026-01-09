@@ -1,0 +1,153 @@
+
+"use client";
+import { useEffect, useState } from "react";
+import { TEAMS, DEADLINE, isDeadlinePassed } from "@/lib/constants";
+import { useRouter } from "next/navigation";
+import axios from "axios";
+import { toast } from "react-toastify";
+import { clsx } from "clsx";
+import { CheckCircle2, ArrowRight, Lock } from "lucide-react";
+
+export default function TeamSelectionPage() {
+  const router = useRouter();
+  const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deadlinePassed, setDeadlinePassed] = useState(false);
+
+  useEffect(() => {
+    // Check deadline on client side as well for immediate UI feedback
+    if (new Date() > new Date(DEADLINE)) {
+      setDeadlinePassed(true);
+    }
+
+    // Fetch existing preferences
+    axios.get("/api/apply/preferences")
+      .then((res) => {
+        if (res.data.preferences && Array.isArray(res.data.preferences)) {
+          setSelectedTeams(res.data.preferences);
+        }
+      })
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const toggleTeam = (teamId: string) => {
+    if (deadlinePassed) return;
+
+    if (selectedTeams.includes(teamId)) {
+      setSelectedTeams(selectedTeams.filter((id) => id !== teamId));
+    } else {
+      if (selectedTeams.length >= 3) {
+        toast.warning("You can only select 3 teams.");
+        return;
+      }
+      setSelectedTeams([...selectedTeams, teamId]);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (deadlinePassed) {
+      toast.error("Deadline has passed. Cannot submit.");
+      return;
+    }
+    if (selectedTeams.length !== 3) {
+      toast.error("Please select exactly 3 teams.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await axios.post("/api/apply/preferences", { preferences: selectedTeams });
+      toast.success("Preferences saved!");
+      router.push("/apply/questions");
+    } catch (error) {
+      toast.error("Failed to save preferences.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <div className="p-8 text-center text-gray-500">Loading...</div>;
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6 md:p-12">
+      <div className="max-w-4xl mx-auto space-y-8">
+        <header className="space-y-2">
+          <div className="flex justify-between items-start">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-gray-900">Select Your Teams</h1>
+              <p className="text-gray-600">Choose exactly 3 teams you are interested in joining. You can change this later.</p>
+            </div>
+            {deadlinePassed && (
+              <div className="px-4 py-2 bg-red-100 text-red-700 rounded-lg flex items-center gap-2 font-semibold">
+                <Lock className="w-5 h-5" />
+                Applications Closed
+              </div>
+            )}
+          </div>
+        </header>
+
+        {deadlinePassed && (
+          <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-800">
+            The deadline for applications was {new Date(DEADLINE).toLocaleString()}. You can no longer modify your selection.
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {TEAMS.map((team) => {
+            const isSelected = selectedTeams.includes(team.id);
+            const isDisabled = (!isSelected && selectedTeams.length >= 3) || deadlinePassed;
+
+            return (
+              <div
+                key={team.id}
+                onClick={() => !isDisabled && toggleTeam(team.id)}
+                className={clsx(
+                  "relative p-6 rounded-xl border-2 transition-all duration-200 group flex flex-col gap-3 shadow-sm",
+                  isSelected
+                    ? "border-blue-600 bg-blue-50/50"
+                    : isDisabled
+                      ? "border-gray-200 opacity-50 cursor-not-allowed bg-gray-100"
+                      : "border-gray-200 bg-white hover:border-blue-300 cursor-pointer hover:shadow-md"
+                )}
+              >
+                <div className="flex justify-between items-start">
+                  <h3 className={clsx("font-bold text-lg", isSelected ? "text-blue-900" : "text-gray-900")}>
+                    {team.name}
+                  </h3>
+                  {isSelected && <CheckCircle2 className="w-6 h-6 text-blue-600" />}
+                </div>
+                <p className="text-gray-500 text-sm leading-relaxed">{team.description}</p>
+                <div className={clsx("absolute inset-0 rounded-xl ring-2 ring-blue-600 transition-opacity pointer-events-none", isSelected ? "opacity-100" : "opacity-0")}></div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex justify-between items-center pt-8 bg-gray-50 sticky bottom-0 border-t border-gray-200 md:border-none md:relative z-10 pb-4 md:pb-0">
+          <span className="text-gray-500 font-medium">Selected: {selectedTeams.length} / 3</span>
+
+          {deadlinePassed ? (
+            <button
+              onClick={() => router.push("/apply/questions")}
+              className="flex items-center gap-2 px-8 py-3 bg-gray-600 text-white rounded-lg font-semibold shadow-lg hover:bg-gray-700 transition"
+            >
+              View Questions (Read Only)
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          ) : (
+            <button
+              onClick={handleSubmit}
+              disabled={selectedTeams.length !== 3 || saving}
+              className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold shadow-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              {saving ? "Saving..." : "Next Step"}
+              {!saving && <ArrowRight className="w-5 h-5" />}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
