@@ -97,17 +97,19 @@ export default function TeamSelectionPage() {
           </div>
 
           {/* Phone Number Input */}
-          <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-2 max-w-md">
+          <div className="space-y-1">
             <label htmlFor="phoneNumber" className="text-sm font-semibold text-gray-900 block">Contact Number</label>
-            <input
-              id="phoneNumber"
-              type="tel"
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-              disabled={deadlinePassed}
-              placeholder="e.g., +91 98765 43210"
-              className="w-full p-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none disabled:bg-gray-100 disabled:text-gray-500 transition"
-            />
+            <div className="relative max-w-sm">
+              <input
+                id="phoneNumber"
+                type="tel"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+                disabled={deadlinePassed}
+                placeholder="e.g., +91 98765 43210"
+                className="w-full px-0 py-2 border-b-2 border-gray-200 focus:border-blue-600 bg-transparent outline-none transition-colors placeholder:text-gray-400 font-medium text-lg"
+              />
+            </div>
             <p className="text-xs text-gray-500">We might contact you for interviews on this number.</p>
           </div>
         </header>

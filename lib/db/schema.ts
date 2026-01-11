@@ -7,8 +7,16 @@ export const users = pgTable("users", {
   gender: text("gender"),
   batch: text("batch"),
   phoneNumber: text("phone_number"),
-  preferences: jsonb("preferences").$type<string[]>(), // Array of team IDs
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const applications = pgTable("applications", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").references(() => users.id).notNull().unique(), // One application per user
+  preferences: jsonb("preferences").$type<string[]>().notNull(),
+  phoneNumber: text("phone_number").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const responses = pgTable("responses", {

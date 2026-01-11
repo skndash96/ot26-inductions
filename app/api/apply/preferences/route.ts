@@ -1,12 +1,10 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { users } from "@/lib/db/schema";
+import { applications, users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { isDeadlinePassed } from "@/lib/constants";
+import { isDeadlinePassed, TEAMS } from "@/lib/constants";
 import { z } from "zod";
-import { TEAMS } from "@/lib/constants";
 
 const teamIds = TEAMS.map(t => t.id) as string[];
 
@@ -23,13 +21,23 @@ export const GET = async () => {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  // Try to get existing application
+  const [application] = await db.select().from(applications).where(eq(applications.userId, session.id as string));
+
+  if (application) {
+    return NextResponse.json({
+      preferences: application.preferences,
+      phoneNumber: application.phoneNumber
+    });
+  }
+
+  // Fallback: Get phone from user profile
   const [user] = await db.select({
-    preferences: users.preferences,
     phoneNumber: users.phoneNumber
   }).from(users).where(eq(users.id, session.id as string));
 
   return NextResponse.json({
-    preferences: user?.preferences || [],
+    preferences: [],
     phoneNumber: user?.phoneNumber || ""
   });
 };
@@ -52,6 +60,16 @@ export const POST = async (request: NextRequest) => {
 
   const { preferences, phoneNumber } = result.data;
 
-  await db.update(users).set({ preferences, phoneNumber }).where(eq(users.id, session.id as string));
+  // Upsert into applications table
+  await db.insert(applications).values({
+    userId: session.id as string,
+    preferences,
+    phoneNumber,
+    updatedAt: new Date()
+  }).onConflictDoUpdate({
+    target: applications.userId,
+    set: { preferences, phoneNumber, updatedAt: new Date() }
+  });
+
   return NextResponse.json({ success: true });
 };
