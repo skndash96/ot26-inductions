@@ -1,7 +1,7 @@
 
 "use client";
 import { useEffect, useState } from "react";
-import { TEAMS, DEADLINE, isDeadlinePassed } from "@/lib/constants";
+import { TEAMS, DEADLINE, isDeadlinePassed, TEAMS_PREF_COUNT } from "@/lib/constants";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -42,8 +42,8 @@ export default function TeamSelectionPage() {
     if (selectedTeams.includes(teamId)) {
       setSelectedTeams(selectedTeams.filter((id) => id !== teamId));
     } else {
-      if (selectedTeams.length >= 3) {
-        toast.warning("You can only select 3 teams.");
+      if (selectedTeams.length >= TEAMS_PREF_COUNT) {
+        toast.warning(`You can only select ${TEAMS_PREF_COUNT} teams.`);
         return;
       }
       setSelectedTeams([...selectedTeams, teamId]);
@@ -55,8 +55,8 @@ export default function TeamSelectionPage() {
       toast.error("Deadline has passed. Cannot submit.");
       return;
     }
-    if (selectedTeams.length !== 3) {
-      toast.error("Please select exactly 3 teams.");
+    if (selectedTeams.length !== TEAMS_PREF_COUNT) {
+      toast.error(`Please select exactly ${TEAMS_PREF_COUNT} teams.`);
       return;
     }
     const sanitizedPhoneNumber = phoneNumber.replace(/\s+/g, "");
@@ -86,7 +86,7 @@ export default function TeamSelectionPage() {
           <div className="flex justify-between items-start">
             <div>
               <h1 className="text-3xl font-bold tracking-tight text-gray-900">Select Your Teams</h1>
-              <p className="text-gray-600">Choose exactly 3 teams. <strong>The order of selection determines your preference ranking.</strong></p>
+              <p className="text-gray-600">Choose exactly {TEAMS_PREF_COUNT} teams. <strong>The order of selection determines your preference ranking.</strong></p>
             </div>
             {deadlinePassed && (
               <div className="px-4 py-2 bg-red-100 text-red-700 rounded-lg flex items-center gap-2 font-semibold">
@@ -140,9 +140,9 @@ export default function TeamSelectionPage() {
                 </div>
               )
             })}
-            {!deadlinePassed && selectedTeams.length < 3 && (
+            {!deadlinePassed && selectedTeams.length < TEAMS_PREF_COUNT && (
               <div className="flex items-center text-sm text-gray-500 italic">
-                Select {3 - selectedTeams.length} more...
+                Select {TEAMS_PREF_COUNT - selectedTeams.length} more...
               </div>
             )}
           </div>
@@ -152,7 +152,7 @@ export default function TeamSelectionPage() {
           {TEAMS.map((team) => {
             const isSelected = selectedTeams.includes(team.id);
             const selectionIndex = selectedTeams.indexOf(team.id);
-            const isDisabled = (!isSelected && selectedTeams.length >= 3) || deadlinePassed;
+            const isDisabled = (!isSelected && selectedTeams.length >= TEAMS_PREF_COUNT) || deadlinePassed;
 
             return (
               <div
@@ -186,7 +186,7 @@ export default function TeamSelectionPage() {
 
         <div className="flex justify-between items-center pt-8 bg-gray-50 sticky bottom-0 border-t border-gray-200 md:border-none md:relative z-10 pb-4 md:pb-0">
           <div className="flex flex-col">
-            <span className="text-gray-500 font-medium">Selected: {selectedTeams.length} / 3</span>
+            <span className="text-gray-500 font-medium">Selected: {selectedTeams.length} / {TEAMS_PREF_COUNT}</span>
             {!deadlinePassed && <span className="text-xs text-gray-400">Order based on selection</span>}
           </div>
 
@@ -199,7 +199,7 @@ export default function TeamSelectionPage() {
           ) : (
             <button
               onClick={handleSubmit}
-              disabled={selectedTeams.length !== 3 || saving}
+              disabled={selectedTeams.length !== TEAMS_PREF_COUNT || saving}
               className="flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold shadow-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
               {saving ? "Saving..." : "Next Step"}

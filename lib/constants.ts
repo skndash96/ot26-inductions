@@ -8,6 +8,8 @@ export const TEAMS = [
   { id: "events", name: "Events", description: "Management and Logistics." },
 ];
 
+export const TEAMS_PREF_COUNT = 2;
+
 export const DEADLINE = new Date("2026-02-15T23:59:59+05:30"); // Indian Standard Time (IST) deadline
 
 export const isDeadlinePassed = () => {

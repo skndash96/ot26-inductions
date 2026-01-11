@@ -4,8 +4,11 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 const SECRET_KEY = process.env.JWT_SECRET;
-const COOKIE_NAME = "ot26_jwt"
-assert(SECRET_KEY, "JWT_SECRET not found");
+export const COOKIE_NAME = "ot26_jwt"
+
+if (!SECRET_KEY) {
+  throw new Error("JWT_SECRET not found");
+}
 
 const key = new TextEncoder().encode(SECRET_KEY);
 

@@ -3,14 +3,14 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { applications, users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { isDeadlinePassed, TEAMS } from "@/lib/constants";
+import { isDeadlinePassed, TEAMS, TEAMS_PREF_COUNT } from "@/lib/constants";
 import { z } from "zod";
 
 const teamIds = TEAMS.map(t => t.id) as string[];
 
 const PreferencesSchema = z.object({
-  preferences: z.array(z.enum(teamIds)).min(3).max(3).refine((items) => new Set(items).size === 3, {
-    message: "Must select 3 unique teams",
+  preferences: z.array(z.enum(teamIds)).min(TEAMS_PREF_COUNT).max(TEAMS_PREF_COUNT).refine((items) => new Set(items).size === TEAMS_PREF_COUNT, {
+    message: `Must select ${TEAMS_PREF_COUNT} unique teams`,
   }),
   phoneNumber: z.string().transform(val => val.replace(/\s+/g, '')).pipe(
     z.string().min(12, "Phone number must include country code (e.g., +91...) and be at least 10 digits").max(16, "Phone number is too long").regex(/^\+\d+$/, "Invalid phone number format (must start with + and contain only digits)")
