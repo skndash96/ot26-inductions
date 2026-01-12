@@ -9,22 +9,22 @@ a:hover, button:hover {
   cursor: pointer;
 }
 
-@font-face {
+/* @font-face {
   font-family: groteskbold;
   src: url('/Akzidenz-Grotesk-Bold-Extended.otf');
-}
+} */
 /* @font-face {
   font-family: drukheavy;
   src: url('/Druk-Heavy-Trial.otf');
 } */
-@font-face {
+/* @font-face {
   font-family: aldynheart;
   src: url('/Aldyn-Heart.woff');
-}
-@font-face {
+} */
+/* @font-face {
   font-family: neuebi;
   src: url('/Neue-Haas-Display-Bold-Italic.ttf');
-}
+} */
 @font-face {
   font-family: neuemontrealregular;
   src: url('/NeueMontreal-Regular.otf');

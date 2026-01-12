@@ -16,7 +16,7 @@ export default function Home() {
       </main>
 
       <section>
-        <h1 className="text-center font-[drukheavy] text-4xl mb-8">
+        <h1 className="text-center text-4xl mb-8">
           FAQs
         </h1>
       </section>
