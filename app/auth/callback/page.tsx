@@ -54,7 +54,7 @@ export default function CallbackPage() {
   }, [refreshAuth, router, searchParams, processed]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="py-20 flex items-center justify-center">
       <div className="text-xl font-medium animate-pulse">Authenticating...</div>
     </div>
   );

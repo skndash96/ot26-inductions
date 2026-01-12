@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import { TEAMS, TEAM_QUESTIONS, Question, DEADLINE } from "@/lib/constants";
+import { TEAMS, TEAM_QUESTIONS, DEADLINE } from "@/lib/constants";
 import { clsx } from "clsx";
 import { CheckCircle2, ChevronRight, ChevronLeft, Lock } from "lucide-react";
-import Link from "next/link";
 
 export default function QuestionsPage() {
   const router = useRouter();
@@ -112,9 +111,9 @@ export default function QuestionsPage() {
   const questions = TEAM_QUESTIONS[currentTeamId] || [];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <div className="bg-white border-b shadow-sm sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+    <>
+      <div className="border-y border-gray-300 sticky top-0 z-20">
+        <div className="max-w-5xl mx-auto bg-[#ebebeb] px-6 py-4 flex items-center justify-between">
           <h1 className="text-xl font-bold">Induction Questionnaire</h1>
           <div className="flex items-center gap-4">
             {deadlinePassed && (
@@ -157,7 +156,7 @@ export default function QuestionsPage() {
 
               {q.type === "text" && (
                 <textarea
-                  className="w-full min-h-[120px] p-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition disabled:bg-gray-50 disabled:text-gray-500"
+                  className="w-full min-h-30 p-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition disabled:bg-gray-50 disabled:text-gray-500"
                   placeholder="Type your answer here..."
                   value={responses[currentTeamId]?.[q.id] || ""}
                   onChange={(e) => handleAnswerChange(currentTeamId, q.id, e.target.value)}
@@ -213,7 +212,7 @@ export default function QuestionsPage() {
           ))}
         </div>
 
-        <div className="flex justify-between md:pt-8 bg-gray-50 sticky bottom-0 z-10 pb-4 md:pb-0">
+        <div className="flex justify-between md:pt-8 bg-[#ebebeb] sticky bottom-0 z-10 pb-4 md:pb-0">
           <button
             onClick={() => setCurrentTab(prev => Math.max(0, prev - 1))}
             disabled={currentTab === 0}
@@ -248,6 +247,6 @@ export default function QuestionsPage() {
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 }
