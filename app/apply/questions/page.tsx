@@ -1,19 +1,19 @@
-
 "use client";
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { TEAMS, TEAM_QUESTIONS, DEADLINE } from "@/lib/constants";
-import { clsx } from "clsx";
-import { CheckCircle2, ChevronRight, ChevronLeft, Lock } from "lucide-react";
+import clsx from "clsx";
 
 export default function QuestionsPage() {
   const router = useRouter();
+
   const [preferences, setPreferences] = useState<string[]>([]);
-  const [responses, setResponses] = useState<Record<string, any>>({}); // teamId -> answers
+  const [responses, setResponses] = useState<Record<string, any>>({});
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [currentTab, setCurrentTab] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [deadlinePassed, setDeadlinePassed] = useState(false);
 
@@ -22,187 +22,223 @@ export default function QuestionsPage() {
       setDeadlinePassed(true);
     }
 
-    const fetchData = async () => {
+    const load = async () => {
       try {
         const [prefRes, respRes] = await Promise.all([
           axios.get("/api/apply/preferences"),
-          axios.get("/api/apply/responses")
+          axios.get("/api/apply/responses"),
         ]);
 
-        const userPrefs = prefRes.data.preferences;
-        if (!userPrefs || userPrefs.length === 0) {
-          toast.error("Please select teams first.");
+        const prefs = prefRes.data.preferences;
+        if (!prefs || prefs.length === 0) {
+          toast.error("Select teams first.");
           router.replace("/apply");
           return;
         }
-        setPreferences(userPrefs);
 
-        // Map existing responses
-        // responses API returns Array of { teamId, answers }
-        const userResponses = respRes.data.responses || [];
-        const respMap: Record<string, any> = {};
-        userResponses.forEach((r: any) => {
-          respMap[r.teamId] = r.answers;
+        setPreferences(prefs);
+
+        const map: Record<string, any> = {};
+        (respRes.data.responses || []).forEach((r: any) => {
+          map[r.teamId] = r.answers;
         });
-        setResponses(respMap);
-
-      } catch (error) {
-        console.error(error);
-        toast.error("Failed to load data.");
+        setResponses(map);
+      } catch {
+        toast.error("Failed to load questionnaire.");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchData();
+    load();
   }, [router]);
 
-  const handleAnswerChange = (teamId: string, questionId: string, value: any) => {
-    if (deadlinePassed) return;
+  const teamId = preferences[currentIndex];
+  const team = TEAMS.find(t => t.id === teamId);
+  const questions = TEAM_QUESTIONS[teamId] || [];
 
-    setResponses((prev) => ({
+  const updateAnswer = (qid: string, value: any) => {
+    if (deadlinePassed) return;
+    setResponses(prev => ({
       ...prev,
       [teamId]: {
         ...(prev[teamId] || {}),
-        [questionId]: value,
+        [qid]: value,
       },
     }));
   };
 
-  const handleSaveTeam = async (teamId: string) => {
+  const toggleMulti = (qid: string, option: string) => {
     if (deadlinePassed) return;
-    try {
-      await axios.post("/api/apply/responses", {
-        team_id: teamId,
-        answers: responses[teamId] || {}
-      });
-      toast.success(`Saved answers for ${TEAMS.find(t => t.id === teamId)?.name}`);
-    } catch (err) {
-      toast.error("Failed to save.");
-      console.error(err);
-    }
+
+    setResponses(prev => {
+      const current = prev[teamId]?.[qid];
+      const safeArray = Array.isArray(current) ? current : [];
+
+      const exists = safeArray.includes(option);
+      const nextValue = exists
+        ? safeArray.filter(v => v !== option)
+        : [...safeArray, option];
+
+      return {
+        ...prev,
+        [teamId]: {
+          ...(prev[teamId] || {}),
+          [qid]: nextValue,
+        },
+      };
+    });
   };
 
-  const handleSubmitAll = async () => {
-    if (deadlinePassed) {
-      toast.error("Deadline passed. Cannot submit.");
-      return;
-    }
+  const saveTeam = async () => {
+    if (deadlinePassed) return;
+    await axios.post("/api/apply/responses", {
+      team_id: teamId,
+      answers: responses[teamId] || {},
+    });
+  };
+
+  const next = async () => {
+    if (!deadlinePassed) await saveTeam();
+    setCurrentIndex(i => Math.min(i + 1, preferences.length - 1));
+  };
+
+  const prev = () => {
+    setCurrentIndex(i => Math.max(i - 1, 0));
+  };
+
+  const submitAll = async () => {
+    if (deadlinePassed) return;
     setSubmitting(true);
     try {
-      // Save current tab first just in case
-      if (preferences[currentTab]) {
-        await handleSaveTeam(preferences[currentTab]);
-      }
-
-      toast.success("All responses saved successfully!");
-      setTimeout(() => router.push("/"), 1500);
-    } catch (err) {
-      toast.error("Error submitting.");
+      await saveTeam();
+      toast.success("Responses saved.");
+      router.push("/");
+    } catch {
+      toast.error("Submission failed.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (loading) return <div className="p-8 text-center">Loading Questions...</div>;
-
-  const currentTeamId = preferences[currentTab];
-  const currentTeam = TEAMS.find((t) => t.id === currentTeamId);
-  const questions = TEAM_QUESTIONS[currentTeamId] || [];
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-gray-400">
+        Loading…
+      </div>
+    );
+  }
 
   return (
-    <>
-      <div className="border-y border-gray-300 sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto bg-[#ebebeb] px-6 py-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold">Induction Questionnaire</h1>
-          <div className="flex items-center gap-4">
-            {deadlinePassed && (
-              <div className="px-3 py-1 bg-red-100 text-red-700 rounded-md flex items-center gap-2 text-sm font-semibold">
-                <Lock className="w-4 h-4" />
-                ReadOnly
-              </div>
-            )}
-            <div className="flex gap-2">
-              {preferences.map((teamId, idx) => (
-                <button
-                  key={teamId}
-                  onClick={() => setCurrentTab(idx)}
-                  className={clsx(
-                    "px-4 py-2 rounded-lg text-sm font-medium transition",
-                    idx === currentTab ? "bg-blue-100 text-blue-700" : "text-gray-600 hover:bg-gray-100"
-                  )}
-                >
-                  {TEAMS.find(t => t.id === teamId)?.name}
-                </button>
-              ))}
-            </div>
+    <main className="min-h-screen">
+      {/* Content */}
+      <section className="max-w-4xl mx-auto px-8 pb-40">
+        {/* Team Intro */}
+        <div className="mt-24">
+          <div>
+            {currentIndex + 1} / {preferences.length}
           </div>
-        </div>
-      </div>
 
-      <div className="flex-1 max-w-3xl w-full mx-auto p-6 md:p-12 space-y-8">
-        <div className="space-y-2">
-          <h2 className="text-3xl font-bold text-gray-900">{currentTeam?.name} Questionaire</h2>
-          <p className="text-gray-500">{currentTeam?.description}</p>
+          <h1 className="text-[clamp(3rem,8vw,6rem)] font-extrabold tracking-tight leading-none">
+            {team?.name}
+          </h1>
+
+          <p className="max-w-xl mt-6 text-lg text-gray-500">
+            {team?.description}
+          </p>
+
           {deadlinePassed && (
-            <p className="text-red-600 font-medium">Applications are closed. You can view your answers but cannot edit them.</p>
+            <p className="mt-6 italic text-gray-400">
+              Applications are closed. Responses are view-only.
+            </p>
           )}
         </div>
 
-        <div className="space-y-8">
-          {questions.map((q) => (
-            <div key={q.id} className="space-y-3 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-              <label className="block text-lg font-medium text-gray-900">{q.text}</label>
+        {/* Questions */}
+        <div className="mt-24 space-y-28">
+          {questions.map((q, idx) => (
+            <div key={q.id} className="">
+              <div className="text-sm tracking-widest text-gray-400 uppercase">
+                Question {idx + 1}
+              </div>
 
+              <h2 className="my-6 text-2xl font-semibold leading-snug">
+                {q.text}
+              </h2>
+
+              {/* TEXT */}
               {q.type === "text" && (
                 <textarea
-                  className="w-full min-h-30 p-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition disabled:bg-gray-50 disabled:text-gray-500"
-                  placeholder="Type your answer here..."
-                  value={responses[currentTeamId]?.[q.id] || ""}
-                  onChange={(e) => handleAnswerChange(currentTeamId, q.id, e.target.value)}
+                  rows={1}
                   disabled={deadlinePassed}
+                  value={responses[teamId]?.[q.id] || ""}
+                  onChange={e => updateAnswer(q.id, e.target.value)}
+                  className="
+                    w-full
+                    bg-transparent
+                    border-b border-gray-300
+                    focus:border-black
+                    outline-none
+                    text-lg
+                    leading-relaxed
+                    py-4
+                    resize-none
+                    disabled:text-gray-400
+                  "
+                  placeholder="Write your response here…"
                 />
               )}
 
+              {/* SINGLE MCQ */}
               {q.type === "mcq_single" && (
-                <div className="space-y-2">
-                  {q.options?.map((opt) => (
-                    <label key={opt} className={clsx("flex items-center gap-3 p-3 rounded-lg border border-gray-200 transition", deadlinePassed ? "opacity-75 cursor-not-allowed" : "hover:bg-gray-50 cursor-pointer")}>
+                <div className="space-y-4">
+                  {q.options?.map(opt => (
+                    <label
+                      key={opt}
+                      className={clsx(
+                        "flex items-center gap-4 cursor-pointer",
+                        deadlinePassed && "opacity-60 cursor-not-allowed"
+                      )}
+                    >
                       <input
                         type="radio"
-                        name={`${currentTeamId}_${q.id}`}
-                        value={opt}
-                        checked={responses[currentTeamId]?.[q.id] === opt}
-                        onChange={(e) => handleAnswerChange(currentTeamId, q.id, opt)}
-                        className="w-5 h-5 text-blue-600 border-gray-300 focus:ring-blue-500 disabled:text-gray-400"
+                        name={`${teamId}_${q.id}`}
+                        checked={responses[teamId]?.[q.id] === opt}
+                        onChange={() => updateAnswer(q.id, opt)}
                         disabled={deadlinePassed}
+                        className="accent-black"
                       />
-                      <span className="text-gray-700">{opt}</span>
+                      <span className="text-lg">{opt}</span>
                     </label>
                   ))}
                 </div>
               )}
 
+              {/* MULTI MCQ */}
               {q.type === "mcq_multi" && (
-                <div className="space-y-2">
-                  {q.options?.map((opt) => {
-                    const currentVal = responses[currentTeamId]?.[q.id] || [];
-                    const isChecked = currentVal.includes(opt);
+                <div className="space-y-4">
+                  {q.options?.map(opt => {
+                    const arr = Array.isArray(responses[teamId]?.[q.id])
+                      ? responses[teamId][q.id]
+                      : [];
+                    const checked = arr.includes(opt);
+
                     return (
-                      <label key={opt} className={clsx("flex items-center gap-3 p-3 rounded-lg border border-gray-200 transition", deadlinePassed ? "opacity-75 cursor-not-allowed" : "hover:bg-gray-50 cursor-pointer")}>
+                      <label
+                        key={opt}
+                        className={clsx(
+                          "flex items-center gap-4 cursor-pointer",
+                          deadlinePassed && "opacity-60 cursor-not-allowed"
+                        )}
+                      >
                         <input
                           type="checkbox"
-                          checked={isChecked}
-                          onChange={(e) => {
-                            let newVal;
-                            if (isChecked) newVal = currentVal.filter((v: string) => v !== opt);
-                            else newVal = [...currentVal, opt];
-                            handleAnswerChange(currentTeamId, q.id, newVal);
-                          }}
-                          className="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:text-gray-400"
+                          checked={checked}
+                          onChange={() => toggleMulti(q.id, opt)}
                           disabled={deadlinePassed}
+                          className="accent-black"
                         />
-                        <span className="text-gray-700">{opt}</span>
+                        <span className="text-lg">{opt}</span>
                       </label>
                     );
                   })}
@@ -212,41 +248,37 @@ export default function QuestionsPage() {
           ))}
         </div>
 
-        <div className="flex justify-between md:pt-8 bg-[#ebebeb] sticky bottom-0 z-10 pb-4 md:pb-0">
+        {/* Floating Navigation */}
+        <nav className="mt-20 w-fit ml-auto flex gap-16">
           <button
-            onClick={() => setCurrentTab(prev => Math.max(0, prev - 1))}
-            disabled={currentTab === 0}
-            className="px-6 py-3 rounded-lg font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2"
+            onClick={prev}
+            disabled={currentIndex === 0}
+            className="opacity-60 hover:opacity-100 disabled:opacity-20 whitespace-nowrap"
           >
-            <ChevronLeft className="w-5 h-5" />
-            Previous
+            ← BACK
           </button>
 
-          {currentTab < preferences.length - 1 ? (
+          {currentIndex < preferences.length - 1 ? (
             <button
-              onClick={() => {
-                if (!deadlinePassed) handleSaveTeam(currentTeamId);
-                setCurrentTab(prev => prev + 1);
-              }}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold shadow-lg hover:bg-blue-700 transition flex items-center gap-2"
+              onClick={next}
+              className="whitespace-nowrap"
             >
-              {deadlinePassed ? "Next" : "Save & Next"}
-              <ChevronRight className="w-5 h-5" />
+              CONTINUE →
             </button>
           ) : (
             !deadlinePassed && (
               <button
-                onClick={handleSubmitAll}
+                onClick={submitAll}
                 disabled={submitting}
-                className="px-8 py-3 bg-green-600 text-white rounded-lg font-semibold shadow-lg hover:bg-green-700 disabled:opacity-50 transition flex items-center gap-2"
+                className="font-semibold"
               >
-                {submitting ? "Submitting..." : "Submit All"}
-                <CheckCircle2 className="w-5 h-5" />
+                {submitting ? "Submitting…" : "Submit"}
               </button>
             )
           )}
-        </div>
-      </div>
-    </>
+        </nav>
+      </section>
+
+    </main>
   );
 }

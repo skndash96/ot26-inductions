@@ -4,8 +4,6 @@ export const TEAMS = [
   { id: "app", name: "App Development", description: "Create native and cross-platform mobile apps." },
   { id: "design", name: "Design", description: "UI/UX and Graphic Design." },
   { id: "game", name: "Game Development", description: "Develop immersive games." },
-  { id: "ml", name: "Machine Learning", description: "AI and Data Science." },
-  { id: "events", name: "Events", description: "Management and Logistics." },
 ];
 
 export const TEAMS_PREF_COUNT = 2;

@@ -2,10 +2,11 @@
 
 html, body {
   background: #ebebeb;
+  color: #111111;
   font-family: neuemontrealregular;
 }
 
-a:hover, button:hover {
+a:hover, button:not(:disabled):hover {
   cursor: pointer;
 }
 
