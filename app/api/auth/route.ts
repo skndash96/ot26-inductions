@@ -1,5 +1,5 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
 export const GET = async (request: NextRequest) => {
   const requestOrigin = new URL(request.url).origin;

@@ -7,8 +7,43 @@ import "react-toastify/dist/ReactToastify.css";
 import Header from "./components/header";
 
 export const metadata: Metadata = {
-  title: "OT26 Inductions",
-  description: "Join the best tech club.",
+  title: "OT'26 Inductions",
+  description: "A million memories await you at the OT'26 Inductions. Join us for an unforgettable journey and be a part of the legacy.",
+  keywords: ["OT'26", "Inductions", "Memories"],
+  icons: [
+    "/logo.png"
+  ],
+  authors: [{ name: "skndash96", url: "https://dashskndash.me" }],
+  openGraph: {
+    title: "OT'26 Inductions",
+    description: "A million memories await you at the OT'26 Inductions. Join us for an unforgettable journey and be a part of the legacy.",
+    url: "https://nittorientation.in",
+    siteName: "OT'26 Inductions",
+    images: [
+      {
+        url: "/logo.png",
+        width: 200,
+        height: 200,
+        alt: "OT'26 Inductions",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "OT'26 Inductions",
+    description: "Million memories awaits.",
+    images: ["/logo.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
+  },
 };
 
 export default function RootLayout({

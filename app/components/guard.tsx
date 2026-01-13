@@ -13,7 +13,7 @@ export default function AuthGuard() {
     if (!user) {
       router.push("/login")
     }
-  }, [loading, user]);
+  }, [loading, user, router]);
 
   return null;
 }

@@ -10,8 +10,6 @@ export const POST = async (request: NextRequest) => {
   try {
     const { code } = await request.json();
 
-    let userData;
-
     const requestOrigin = new URL(request.url).origin;
 
     // 1. Exchange code for token
@@ -37,7 +35,7 @@ export const POST = async (request: NextRequest) => {
     });
 
     const dauthData = userRes.data;
-    userData = {
+    const userData = {
       email: dauthData.email,
       name: dauthData.name,
       gender: dauthData.gender,

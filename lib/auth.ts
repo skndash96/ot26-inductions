@@ -1,5 +1,4 @@
 
-import { assert } from "console";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
@@ -26,7 +25,7 @@ export async function verify(token: string) {
       algorithms: ["HS256"],
     });
     return payload;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

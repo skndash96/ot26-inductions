@@ -11,7 +11,11 @@ export default function CallbackPage() {
   const router = useRouter();
   const [processed, setProcessed] = useState(false);
 
-  useEffect(() => {
+  useEffect(() => {    
+    if (processed) {
+      return;
+    }
+
     const searchParams = new URLSearchParams(window.location.search);
 
     const code = searchParams.get("code");
@@ -23,11 +27,10 @@ export default function CallbackPage() {
       return;
     }
 
-    if (processed) {
-      return;
-    }
+    setTimeout(() => {
+      setProcessed(true);
+    }, 0);
 
-    setProcessed(true); // prevent duplicate execution
     console.log("[Callback] Received code:", code);
     console.log("[Callback] Redirecting to:", redirectTo);
 
