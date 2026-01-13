@@ -19,8 +19,8 @@ export default function Pencil({
 }
 
 const SvgComponent = (props: {
-  width: number | undefined,
-  height: number | undefined
+  width?: number,
+  height?: number,
 }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
