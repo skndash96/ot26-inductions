@@ -1,7 +1,7 @@
 
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useAuth } from "@/hooks/use-auth";
@@ -9,10 +9,11 @@ import { useAuth } from "@/hooks/use-auth";
 export default function CallbackPage() {
   const { refreshAuth } = useAuth();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [processed, setProcessed] = useState(false);
 
   useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+
     const code = searchParams.get("code");
     const redirectTo =
       searchParams.get("state") || searchParams.get("redirect") || "/";
@@ -51,7 +52,7 @@ export default function CallbackPage() {
     }
 
     handleCallback();
-  }, [refreshAuth, router, searchParams, processed]);
+  }, [refreshAuth, router, processed]);
 
   return (
     <div className="py-20 flex items-center justify-center">
