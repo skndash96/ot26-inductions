@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "A million memories await you at the OT'26 Inductions. Join us for an unforgettable journey and be a part of the legacy.",
   keywords: ["OT'26", "Inductions", "Memories"],
   icons: [
-    "/logo.png"
+    "/logo_white.png"
   ],
   authors: [{ name: "skndash96", url: "https://dashskndash.me" }],
   openGraph: {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     siteName: "OT'26 Inductions",
     images: [
       {
-        url: "/logo.png",
+        url: "/logo_white.png",
         width: 200,
         height: 200,
         alt: "OT'26 Inductions",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "OT'26 Inductions",
     description: "Million memories awaits.",
-    images: ["/logo.png"],
+    images: ["/logo_white.png"],
   },
   robots: {
     index: true,
