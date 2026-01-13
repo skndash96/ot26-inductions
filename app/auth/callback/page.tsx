@@ -46,7 +46,7 @@ export default function CallbackPage() {
           console.log("[Callback] Navigating to:", redirectTo);
           router.replace(redirectTo); // Remove code param from URL
         }, 1000);
-      } catch (error) {
+      } catch (error: any) {
         console.error("[Callback] Login Failed", error);
         toast.error(error.response?.data?.message || "Login Failed");
 

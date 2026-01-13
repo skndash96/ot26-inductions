@@ -55,10 +55,10 @@ export default function QuestionsPage() {
 
   const teamId = preferences[currentIndex];
   const team = TEAMS.find((t) => t.id === teamId);
-  const questions = TEAM_QUESTIONS[teamId] || [];
 
   const isTeamComplete = useMemo(() => {
     const teamAnswers = responses[teamId] || {};
+    const questions = TEAM_QUESTIONS[teamId] || [];
 
     return questions.every((q) => {
       const value = teamAnswers[q.id];
@@ -77,7 +77,7 @@ export default function QuestionsPage() {
 
       return false;
     });
-  }, [responses, teamId, questions]);
+  }, [responses, teamId]);
 
   const updateAnswer = (qid: string, value: any) => {
     if (deadlinePassed) return;
@@ -178,7 +178,7 @@ export default function QuestionsPage() {
 
         {/* Questions */}
         <div className="mt-24 space-y-28">
-          {questions.map((q, idx) => (
+          {(TEAM_QUESTIONS[teamId] || []).map((q, idx) => (
             <div key={q.id} className="">
               <div className="text-sm tracking-widest text-gray-400 uppercase">
                 Question {idx + 1}
