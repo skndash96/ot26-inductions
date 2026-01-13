@@ -5,6 +5,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Header from "./components/header";
+import { GoogleAnalytics } from '@next/third-parties/google';
 
 export const metadata: Metadata = {
   title: "OT'26 Inductions",
@@ -61,6 +62,8 @@ export default function RootLayout({
           </div>
           <ToastContainer />
         </AuthProvider>
+
+        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GTAG} />
       </body>
     </html>
   );
