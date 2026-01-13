@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
@@ -54,12 +54,34 @@ export default function QuestionsPage() {
   }, [router]);
 
   const teamId = preferences[currentIndex];
-  const team = TEAMS.find(t => t.id === teamId);
+  const team = TEAMS.find((t) => t.id === teamId);
   const questions = TEAM_QUESTIONS[teamId] || [];
+
+  const isTeamComplete = useMemo(() => {
+    const teamAnswers = responses[teamId] || {};
+
+    return questions.every((q) => {
+      const value = teamAnswers[q.id];
+
+      if (q.type === "text") {
+        return typeof value === "string" && value.trim().length > 0;
+      }
+
+      if (q.type === "mcq_single") {
+        return typeof value === "string" && value.length > 0;
+      }
+
+      if (q.type === "mcq_multi") {
+        return Array.isArray(value) && value.length > 0;
+      }
+
+      return false;
+    });
+  }, [responses, teamId, questions]);
 
   const updateAnswer = (qid: string, value: any) => {
     if (deadlinePassed) return;
-    setResponses(prev => ({
+    setResponses((prev) => ({
       ...prev,
       [teamId]: {
         ...(prev[teamId] || {}),
@@ -71,13 +93,13 @@ export default function QuestionsPage() {
   const toggleMulti = (qid: string, option: string) => {
     if (deadlinePassed) return;
 
-    setResponses(prev => {
+    setResponses((prev) => {
       const current = prev[teamId]?.[qid];
       const safeArray = Array.isArray(current) ? current : [];
 
       const exists = safeArray.includes(option);
       const nextValue = exists
-        ? safeArray.filter(v => v !== option)
+        ? safeArray.filter((v) => v !== option)
         : [...safeArray, option];
 
       return {
@@ -100,11 +122,11 @@ export default function QuestionsPage() {
 
   const next = async () => {
     if (!deadlinePassed) await saveTeam();
-    setCurrentIndex(i => Math.min(i + 1, preferences.length - 1));
+    setCurrentIndex((i) => Math.min(i + 1, preferences.length - 1));
   };
 
   const prev = () => {
-    setCurrentIndex(i => Math.max(i - 1, 0));
+    setCurrentIndex((i) => Math.max(i - 1, 0));
   };
 
   const submitAll = async () => {
@@ -172,7 +194,7 @@ export default function QuestionsPage() {
                   rows={1}
                   disabled={deadlinePassed}
                   value={responses[teamId]?.[q.id] || ""}
-                  onChange={e => updateAnswer(q.id, e.target.value)}
+                  onChange={(e) => updateAnswer(q.id, e.target.value)}
                   className="
                     w-full
                     bg-transparent
@@ -192,12 +214,12 @@ export default function QuestionsPage() {
               {/* SINGLE MCQ */}
               {q.type === "mcq_single" && (
                 <div className="space-y-4">
-                  {q.options?.map(opt => (
+                  {q.options?.map((opt) => (
                     <label
                       key={opt}
                       className={clsx(
                         "flex items-center gap-4 cursor-pointer",
-                        deadlinePassed && "opacity-60 cursor-not-allowed"
+                        deadlinePassed && "opacity-60 cursor-not-allowed",
                       )}
                     >
                       <input
@@ -217,7 +239,7 @@ export default function QuestionsPage() {
               {/* MULTI MCQ */}
               {q.type === "mcq_multi" && (
                 <div className="space-y-4">
-                  {q.options?.map(opt => {
+                  {q.options?.map((opt) => {
                     const arr = Array.isArray(responses[teamId]?.[q.id])
                       ? responses[teamId][q.id]
                       : [];
@@ -228,7 +250,7 @@ export default function QuestionsPage() {
                         key={opt}
                         className={clsx(
                           "flex items-center gap-4 cursor-pointer",
-                          deadlinePassed && "opacity-60 cursor-not-allowed"
+                          deadlinePassed && "opacity-60 cursor-not-allowed",
                         )}
                       >
                         <input
@@ -261,16 +283,17 @@ export default function QuestionsPage() {
           {currentIndex < preferences.length - 1 ? (
             <button
               onClick={next}
-              className="whitespace-nowrap"
+              disabled={!isTeamComplete}
+              className="whitespace-nowrap disabled:opacity-50"
             >
               CONTINUE →
             </button>
           ) : (
             !deadlinePassed && (
               <button
-                onClick={submitAll}
+                onClick={submitAll || !isTeamComplete}
                 disabled={submitting}
-                className="font-semibold"
+                className="font-semibold disabled:opacity-50"
               >
                 {submitting ? "Submitting…" : "Submit"}
               </button>
@@ -278,7 +301,6 @@ export default function QuestionsPage() {
           )}
         </nav>
       </section>
-
     </main>
   );
 }

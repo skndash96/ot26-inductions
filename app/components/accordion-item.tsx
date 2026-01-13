@@ -10,7 +10,7 @@ export default function AccordionItem({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="border-b border-gray-200 py-8">
+    <div className="border-b border-gray-300 py-8">
       <button
         type="button"
         onClick={() => setOpen(!open)}

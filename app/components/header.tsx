@@ -24,7 +24,7 @@ export default function Header() {
   return (
     <header className='px-4 py-2 flex justify-between items-center gap-4'>
       <Link href="/">
-        <Image src="/logo.png" alt="Logo" width={50} height={50} />
+        <Image src="/logo.png" alt="Logo" width={40} height={40} />
       </Link>
 
       {loading ? null : user ? (

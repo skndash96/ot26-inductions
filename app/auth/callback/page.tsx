@@ -11,7 +11,7 @@ export default function CallbackPage() {
   const router = useRouter();
   const [processed, setProcessed] = useState(false);
 
-  useEffect(() => {    
+  useEffect(() => {
     if (processed) {
       return;
     }
@@ -48,7 +48,7 @@ export default function CallbackPage() {
         }, 1000);
       } catch (error) {
         console.error("[Callback] Login Failed", error);
-        toast.error("Login Failed");
+        toast.error(error.response?.data?.message || "Login Failed");
 
         setTimeout(() => router.replace("/"), 1500);
       }

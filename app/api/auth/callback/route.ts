@@ -70,6 +70,11 @@ export const POST = async (request: NextRequest) => {
       }).where(eq(users.email, userData.email));
     }
 
+    const year = userData.email.slice(4,6);
+    if (year !== "25") {
+      // return NextResponse.json({ message: `Batch ${year}', you had your chance before.` }, { status: 400 });
+    }
+
     // 4. Create Session (Cookie)
     await login({ id: userId, email: userData.email, name: userData.name });
 
