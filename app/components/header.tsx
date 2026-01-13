@@ -13,6 +13,7 @@ export default function Header() {
     setIsLoggingOut(true);
     try {
       await logout();
+      toast.success('Logged out!');
     } catch (e) {
       console.error('Logout failed', e);
       toast.error('Logout failed. Please try again.');
