@@ -1,32 +1,40 @@
 export const TEAMS = [
   {
-    id: "content",
-    name: "Content",
-    subtitle: "Where ideas find their voice",
+    id: "events",
+    name: "Events",
+    subtitle: "Where ideas turn into moments",
     description:
-      "The Content Team shapes how Orientation communicates. From emcee scripts to captions and copy, they focus on clarity, tone, and intent, ensuring every word fits its moment and leaves a lasting impression."
+      "The Events Team brings Orientation to life. From planning to execution, they design experiences that feel seamless and engaging, collaborating across teams to ensure every event is participatory, well-paced, and memorable.",
+    image: "/gram.webm",
+    bgColor: "#E4575B", // muted coral
   },
   {
     id: "design",
     name: "Design",
     subtitle: "Visuals that speak first",
     description:
-      "The Design Team defines how Orientation is seen. Working across posters, digital creatives, videos, and merchandise, they translate ideas into visuals that communicate clearly, consistently, and with purpose."
+      "The Design Team defines how Orientation is seen. Working across posters, digital creatives, videos, and merchandise, they translate ideas into visuals that communicate clearly, consistently, and with purpose.",
+    image: "/gun.webm",
+    bgColor: "#5A5FD6", // softened indigo
   },
   {
-    id: "events",
-    name: "Events",
-    subtitle: "Where ideas turn into moments",
-    description:
-      "The Events Team brings Orientation to life. From planning to execution, they design experiences that feel seamless and engaging, collaborating across teams to ensure every event is participatory, well-paced, and memorable."
-  },
-  {
-    id: "guest",
-    name: "Guest Lectures & Proshows",
+    id: "glnp",
+    name: "GL & P",
     subtitle: "Where audiences meet ideas",
     description:
-      "This team curates some of Orientation’s most anticipated moments. From speakers to performers, they manage logistics and flow to create sessions that inspire, entertain, and remain impactful long after they end."
-  }
+      "This team curates some of Orientation’s most anticipated moments. From speakers to performers, they manage logistics and flow to create sessions that inspire, entertain, and remain impactful long after they end.",
+    image: "/mic.webm",
+    bgColor: "#2FAF9A", // desaturated teal
+  },
+  {
+    id: "content",
+    name: "Content",
+    subtitle: "Where ideas find their voice",
+    description:
+      "The Content Team shapes how Orientation communicates. From emcee scripts to captions and copy, they focus on clarity, tone, and intent, ensuring every word fits its moment and leaves a lasting impression.",
+    image: "/typewriter_000.webm",
+    bgColor: "#E9A23B", // controlled amber
+  },
 ];
 
 export const TEAMS_PREF_COUNT = 2;
@@ -51,77 +59,77 @@ export const TEAM_QUESTIONS: Record<string, Question[]> = {
     {
       id: "content_q1",
       type: "text",
-      text: "Why do you want to be part of the Content Team, and what kind of writing or communication work excites you most?"
+      text: "Why do you want to be part of the Content Team, and what kind of writing or communication work excites you most?",
     },
     {
       id: "content_q2",
       type: "text",
-      text: "Share a piece of writing, script, caption, or speech you’re proud of. If unpublished, briefly explain the context."
+      text: "Share a piece of writing, script, caption, or speech you’re proud of. If unpublished, briefly explain the context.",
     },
     {
       id: "content_q3",
       type: "text",
-      text: "How do you usually approach editing or refining your work after feedback?"
-    }
+      text: "How do you usually approach editing or refining your work after feedback?",
+    },
   ],
 
   design: [
     {
       id: "design_q1",
       type: "text",
-      text: "Link your portfolio or share samples of your design work. If you don’t have a portfolio, describe a project you’ve worked on."
+      text: "Link your portfolio or share samples of your design work. If you don’t have a portfolio, describe a project you’ve worked on.",
     },
     {
       id: "design_q2",
       type: "text",
-      text: "What does good design mean to you beyond aesthetics?"
+      text: "What does good design mean to you beyond aesthetics?",
     },
     {
       id: "design_q3",
       type: "mcq_single",
       text: "Which area are you most interested in?",
-      options: ["UI/UX", "Graphic Design", "Motion / Video", "Branding"]
-    }
+      options: ["UI/UX", "Graphic Design", "Motion / Video", "Branding"],
+    },
   ],
 
   events: [
     {
       id: "events_q1",
       type: "text",
-      text: "Have you been involved in planning or managing events before? Describe your role and responsibilities."
+      text: "Have you been involved in planning or managing events before? Describe your role and responsibilities.",
     },
     {
       id: "events_q2",
       type: "text",
-      text: "What do you think makes an event feel well-executed from a participant’s perspective?"
+      text: "What do you think makes an event feel well-executed from a participant’s perspective?",
     },
     {
       id: "events_q3",
       type: "text",
-      text: "How do you usually handle last-minute problems or unexpected changes?"
-    }
+      text: "How do you usually handle last-minute problems or unexpected changes?",
+    },
   ],
 
   guest: [
     {
       id: "guest_q1",
       type: "text",
-      text: "Why are guest lectures and proshows important to Orientation, in your opinion?"
+      text: "Why are guest lectures and proshows important to Orientation, in your opinion?",
     },
     {
       id: "guest_q2",
       type: "text",
-      text: "If given responsibility, how would you go about selecting a speaker or performer for Orientation?"
+      text: "If given responsibility, how would you go about selecting a speaker or performer for Orientation?",
     },
     {
       id: "guest_q3",
       type: "text",
-      text: "What do you think matters more during a live session: content, flow, or logistics? Explain your choice."
-    }
-  ]
+      text: "What do you think matters more during a live session: content, flow, or logistics? Explain your choice.",
+    },
+  ],
 };
 
-export const FAQS =[
+export const FAQS = [
   {
     question: "Who can apply?",
     answer:

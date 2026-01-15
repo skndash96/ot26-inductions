@@ -23,17 +23,17 @@ export default function Header() {
   }
 
   return (
-    <header className='px-4 py-2 flex bg-[#4D2FB2] justify-between items-center gap-4'>
+    <header className='px-4 py-2 h-10 flex justify-between items-center gap-4'>
       <Link href="/">
-        <Image src="/logo.png" alt="Logo" width={40} height={40} />
+        <Image src="/logo.png" alt="Logo" width={36} height={36} />
       </Link>
 
       {loading ? null : user ? (
-        <button disabled={isLoggingOut} onClick={handleLogout} className="text-black underline disabled:no-underline">
+        <button disabled={isLoggingOut} onClick={handleLogout} className="underline disabled:no-underline">
           LOGOUT
         </button>
       ) : (
-        <Link href="/apply" className="text-black underline">
+        <Link href="/apply" className="underline">
           APPLY NOW
         </Link>
       )}

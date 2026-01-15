@@ -3,7 +3,7 @@
 html, body {
   background: #ebebeb;
   color: #111111;
-  font-family: departure;
+  font-family: neuemontrealregular;
 }
 
 a:hover, button:not(:disabled):hover {
@@ -31,7 +31,7 @@ a:hover, button:not(:disabled):hover {
   src: url('/NeueMontreal-Regular.otf');
 }
 
-@font-face {
+/*@font-face {
   font-family: departure;
   src: url('/DepartureMono.otf');
-}
+}*/

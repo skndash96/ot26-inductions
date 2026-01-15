@@ -9,6 +9,7 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 
 export const metadata: Metadata = {
   title: "OT'26 Inductions",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_URL!),
   description: "A million memories await you at the OT'26 Inductions. Join us for an unforgettable journey and be a part of the legacy.",
   keywords: ["OT'26", "Inductions", "Memories"],
   icons: [
