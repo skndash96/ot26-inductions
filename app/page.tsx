@@ -31,8 +31,8 @@ export default function Home() {
           >
             <ColorizedVideo
               src={t.image}
-              color={"#00000066"}
-              className={`w-full aspect-square max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:w-3/4 max-md:max-w-80 ${idx === 0 ? "max-md:opacity-56" : ""}`}
+              opacity={t.id === "content" ? 0.4 : 0.5}
+              className="w-full aspect-square max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:w-3/4 max-md:max-w-80"
             />
 
             <div className="relative max-w-6xl mx-auto px-8 w-full">

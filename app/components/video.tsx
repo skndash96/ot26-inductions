@@ -3,11 +3,13 @@ import { useEffect, useRef, useCallback } from "react";
 
 export default function ColorizedVideo({
   src,
-  color = "#FFD400",
+  // color,
+  opacity,
   className,
 }: {
   src: string;
   color?: string;
+  opacity?: number;
   className?: string;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -65,8 +67,8 @@ export default function ColorizedVideo({
       lastFrameTime = currentTime - (elapsed % frameInterval);
 
       if (video.readyState >= 2 && video.videoWidth > 0) {
-        const cw = canvas.width / (Math.min(window.devicePixelRatio || 1, 2));
-        const ch = canvas.height / (Math.min(window.devicePixelRatio || 1, 2));
+        const cw = canvas.width / Math.min(window.devicePixelRatio || 1, 2);
+        const ch = canvas.height / Math.min(window.devicePixelRatio || 1, 2);
 
         ctx.clearRect(0, 0, cw, ch);
 
@@ -94,18 +96,6 @@ export default function ColorizedVideo({
 
         // Draw video frame
         ctx.drawImage(video, sx, sy, sSize, sSize, dx, dy, dw, dh);
-
-        // Extract pixels
-        const imageData = ctx.getImageData(0, 0, cw, ch);
-
-        // Write alpha mask
-        ctx.putImageData(imageData, 0, 0);
-
-        // Apply color
-        ctx.globalCompositeOperation = "source-in";
-        ctx.fillStyle = color;
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.globalCompositeOperation = "source-over";
       }
 
       rafIdRef.current = requestAnimationFrame(draw);
@@ -139,17 +129,14 @@ export default function ColorizedVideo({
         cancelAnimationFrame(rafIdRef.current);
       }
     };
-  }, [color, src, resizeCanvas]);
+  }, [src, resizeCanvas]);
 
   return (
-    <div
-      ref={containerRef}
-      className={className}
-      style={{ flex: "1 1 auto" }}
-    >
+    <div ref={containerRef} className={className} style={{ flex: "1 1 auto" }}>
       <canvas
         ref={canvasRef}
-        style={{ display: "block", width: "100%", height: "100%" }}
+        style={{ display: "block", width: "100%", height: "100%", opacity }}
+        className="invert"
       />
       <video
         ref={videoRef}
@@ -158,7 +145,13 @@ export default function ColorizedVideo({
         loop
         autoPlay
         playsInline
-        style={{ display: "none" }}
+        style={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          opacity: 0,
+          pointerEvents: "none",
+        }}
       />
     </div>
   );
