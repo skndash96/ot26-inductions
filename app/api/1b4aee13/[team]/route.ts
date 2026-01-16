@@ -4,9 +4,8 @@ import { db } from "@/lib/db";
 import { applications, responses, users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { TEAM_QUESTIONS } from "@/lib/constants";
-import { unstable_cache } from "next/cache";
 
-const getWorkbook = unstable_cache(async (team: string) => {
+const getWorkbook = async (team: string) => {
   const users = await loadData();
 
   let rows: Record<string, any>[] = [];
@@ -52,9 +51,7 @@ const getWorkbook = unstable_cache(async (team: string) => {
   utils.book_append_sheet(wb, ws, "Responses");
 
   return write(wb, { type: "buffer", bookType: "xlsx" });
-}, undefined, {
-  revalidate: 60 * 20,
-});
+}
 
 async function loadData() {
   const appRows = await db

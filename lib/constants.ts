@@ -41,7 +41,7 @@ export const TEAMS = [
 
 export const TEAMS_PREF_COUNT = 2;
 
-export const DEADLINE = new Date("2026-02-15T23:59:59+05:30"); // Indian Standard Time (IST) deadline
+export const DEADLINE = new Date("2026-01-24T23:59:59+05:30"); // Indian Standard Time (IST) deadline
 
 export const isDeadlinePassed = () => {
   return new Date() > DEADLINE;

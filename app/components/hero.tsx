@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { DEADLINE } from "@/lib/constants";
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
 const TARGET = "ORIENTATION";
@@ -15,7 +16,7 @@ export default function Hero() {
   const shouldAnimate = !isReload;
 
   const [scrambledText, setScrambledText] = useState(
-    shouldAnimate ? "" : TARGET
+    shouldAnimate ? "" : TARGET,
   );
   const [showContent, setShowContent] = useState(!shouldAnimate);
 
@@ -29,11 +30,13 @@ export default function Hero() {
 
     const id = setInterval(() => {
       setScrambledText(
-        TARGET.split("").map((_, i) =>
-          i < iteration
-            ? TARGET[i]
-            : CHARS[Math.floor(Math.random() * CHARS.length)]
-        ).join("")
+        TARGET.split("")
+          .map((_, i) =>
+            i < iteration
+              ? TARGET[i]
+              : CHARS[Math.floor(Math.random() * CHARS.length)],
+          )
+          .join(""),
       );
 
       iteration = Math.min(iteration + 1, TARGET.length);
@@ -80,8 +83,11 @@ export default function Hero() {
           </div>
 
           <p className="mt-6 max-w-xl">
-            Annual freshman fellowship ceremony of NIT Trichy. The team makes sure that every freshman feels welcomed, guided, and excited to start their college journey from day one.
-            Now you can be part of a close-knit team that works hard, has fun and creates unforgettable memories for the freshers. A million memories await you!
+            Annual freshman fellowship ceremony of NIT Trichy. The team makes
+            sure that every freshman feels welcomed, guided, and excited to
+            start their college journey from day one. Now you can be part of a
+            close-knit team that works hard, has fun and creates unforgettable
+            memories for the freshers. A million memories await you!
           </p>
 
           <Link
@@ -90,6 +96,22 @@ export default function Hero() {
           >
             Apply Now
           </Link>
+
+          <div className="mt-6 text-sm">
+            <span className="text-neutral-500 uppercase tracking-widest">
+              Deadline
+            </span>
+            <div className="font-medium">
+              {DEADLINE.toLocaleDateString('en-US', {
+                day: "numeric",
+                month: "long",
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true,
+              })}
+            </div>
+          </div>
+
         </div>
       </div>
 
