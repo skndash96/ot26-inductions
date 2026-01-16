@@ -30,6 +30,7 @@ async function loadData() {
       email: row.users!.email,
       phone: row.applications.phoneNumber,
       prefs: row.applications.preferences,
+      createdAt: row.users!.createdAt,
       responses: {},
     });
   }
@@ -62,14 +63,6 @@ export async function GET(
   let rows: Record<string, any>[] = [];
 
   if (params.team === "all") {
-    const questionCols = TEAMS.map(t =>
-      TEAM_QUESTIONS[t.id].map(q => ({
-        teamId: t.id,
-        qid: q.id,
-        label: q.text,
-      }))
-    ).flat();
-
     rows = users.map(u => {
       const row: any = {
         Name: u.name,
@@ -77,14 +70,8 @@ export async function GET(
         Phone: u.phone,
         "Pref 1": u.prefs[0],
         "Pref 2": u.prefs[1],
+        createdAt: String(u.createdAt),
       };
-
-      for (const col of questionCols) {
-        const ans = u.responses[col.teamId]?.find(
-          (r: any) => r.qid === col.qid
-        );
-        row[col.label] = ans?.a ?? "";
-      }
 
       return row;
     });
@@ -99,13 +86,14 @@ export async function GET(
           Name: u.name,
           Email: u.email,
           Phone: u.phone,
+          createdAt: String(u.createdAt),
         };
 
         for (const q of qs) {
           const ans = u.responses[params.team]?.find(
             (r: any) => r.qid === q.id
           );
-          row[q.text] = ans?.a ?? "";
+          row[q.text] = String(ans?.a || "");
         }
 
         return row;
