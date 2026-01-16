@@ -1,6 +1,7 @@
 "use server";
 
 import AuthGuard from "@/app/components/guard";
+import { ApplicationProvider } from "@/hooks/use-application";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
@@ -15,8 +16,12 @@ export default async function layout({
     redirect("/login");
   }
 
-  return <>
-    <AuthGuard />
-    {children}
-  </>
+  return (
+    <>
+      <AuthGuard />
+      <ApplicationProvider>
+        {children}
+      </ApplicationProvider>
+    </>
+  );
 }

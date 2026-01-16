@@ -6,52 +6,22 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { TEAMS, TEAM_QUESTIONS, DEADLINE } from "@/lib/constants";
 import clsx from "clsx";
+import { useApplication } from "@/hooks/use-application";
 
 export default function QuestionsPage() {
   const router = useRouter();
 
-  const [preferences, setPreferences] = useState<string[]>([]);
-  const [responses, setResponses] = useState<Record<string, any>>({});
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const { preferences, responses, loading, updateResponses } = useApplication();
   const [submitting, setSubmitting] = useState(false);
-  const [deadlinePassed, setDeadlinePassed] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const deadlinePassed = new Date() > new Date(DEADLINE);
 
   useEffect(() => {
-    if (new Date() > new Date(DEADLINE)) {
-      setDeadlinePassed(true);
+    if (!loading && preferences.length === 0) {
+      toast.error("Select teams first.");
+      router.replace("/apply");
     }
-
-    const load = async () => {
-      try {
-        const [prefRes, respRes] = await Promise.all([
-          axios.get("/api/apply/preferences"),
-          axios.get("/api/apply/responses"),
-        ]);
-
-        const prefs = prefRes.data.preferences;
-        if (!prefs || prefs.length === 0) {
-          toast.error("Select teams first.");
-          router.replace("/apply");
-          return;
-        }
-
-        setPreferences(prefs);
-
-        const map: Record<string, any> = {};
-        (respRes.data.responses || []).forEach((r: any) => {
-          map[r.teamId] = r.answers;
-        });
-        setResponses(map);
-      } catch {
-        toast.error("Failed to load questionnaire.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    load();
-  }, [router]);
+  }, [loading, preferences, router]);
 
   const teamId = preferences[currentIndex];
   const team = TEAMS.find((t) => t.id === teamId);
@@ -83,34 +53,28 @@ export default function QuestionsPage() {
 
   const updateAnswer = (qid: string, value: string) => {
     if (deadlinePassed) return;
-    setResponses((prev) => ({
-      ...prev,
-      [teamId]: {
-        ...(prev[teamId] || {}),
-        [qid]: value,
-      },
-    }));
+    const currentTeamAnswers = responses[teamId] || {};
+    updateResponses(teamId, {
+      ...currentTeamAnswers,
+      [qid]: value,
+    });
   };
 
   const toggleMulti = (qid: string, option: string) => {
     if (deadlinePassed) return;
 
-    setResponses((prev) => {
-      const current = prev[teamId]?.[qid];
-      const safeArray = Array.isArray(current) ? current : [];
+    const currentTeamAnswers = responses[teamId] || {};
+    const currentQuestionValue = currentTeamAnswers[qid];
+    const safeArray = Array.isArray(currentQuestionValue) ? currentQuestionValue : [];
 
-      const exists = safeArray.includes(option);
-      const nextValue = exists
-        ? safeArray.filter((v) => v !== option)
-        : [...safeArray, option];
+    const exists = safeArray.includes(option);
+    const nextValue = exists
+      ? safeArray.filter((v: string) => v !== option)
+      : [...safeArray, option];
 
-      return {
-        ...prev,
-        [teamId]: {
-          ...(prev[teamId] || {}),
-          [qid]: nextValue,
-        },
-      };
+    updateResponses(teamId, {
+      ...currentTeamAnswers,
+      [qid]: nextValue,
     });
   };
 
@@ -145,14 +109,6 @@ export default function QuestionsPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-gray-400">
-        Loading…
-      </div>
-    );
-  }
-
   return (
     <main className="min-h-screen">
       {/* Content */}
@@ -180,7 +136,11 @@ export default function QuestionsPage() {
 
         {/* Questions */}
         <div className="mt-24 space-y-28">
-          {(TEAM_QUESTIONS[teamId] || []).map((q, idx) => (
+          {loading ? (
+            <div className="text-gray-400">
+              Loading…
+            </div>
+          ) : (TEAM_QUESTIONS[teamId] || []).map((q, idx) => (
             <div key={q.id} className="">
               <div className="text-sm tracking-widest text-gray-400 uppercase">
                 Question {idx + 1}

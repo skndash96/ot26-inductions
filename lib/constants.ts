@@ -7,7 +7,7 @@ export const TEAMS = [
     subtitle: "Where ideas turn into moments",
     description:
       "The Events Team brings Orientation to life. From planning to execution, they design experiences that feel seamless and engaging, collaborating across teams to ensure every event is participatory, well-paced, and memorable.",
-    image: "/gram.webm",
+    image: "/gram.mp4",
     bgColor: "#E4575B", // muted coral
   },
   {
@@ -16,7 +16,7 @@ export const TEAMS = [
     subtitle: "Visuals that speak first",
     description:
       "The Design Team defines how Orientation is seen. Working across posters, digital creatives, videos, and merchandise, they translate ideas into visuals that communicate clearly, consistently, and with purpose.",
-    image: "/gun.webm",
+    image: "/gun.mp4",
     bgColor: "#5A5FD6", // softened indigo
   },
   {
@@ -25,7 +25,7 @@ export const TEAMS = [
     subtitle: "Where audiences meet ideas",
     description:
       "This team curates some of Orientation’s most anticipated moments. From speakers to performers, they manage logistics and flow to create sessions that inspire, entertain, and remain impactful long after they end.",
-    image: "/mic.webm",
+    image: "/mic.mp4",
     bgColor: "#3c8c7f", // desaturated teal
   },
   {
@@ -34,7 +34,7 @@ export const TEAMS = [
     subtitle: "Where ideas find their voice",
     description:
       "The Content Team shapes how Orientation communicates. From emcee scripts to captions and copy, they focus on clarity, tone, and intent, ensuring every word fits its moment and leaves a lasting impression.",
-    image: "/typewriter_000.webm",
+    image: "/typewriter.mp4",
     bgColor: "#E9A23B", // controlled amber
   },
 ];

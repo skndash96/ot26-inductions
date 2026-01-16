@@ -75,7 +75,7 @@ export default function Hero() {
 
   return (
     <main className="mx-auto relative overflow-x-hidden w-screen lg:min-h-[calc(100vh-40px)]">
-      <div className="px-8 pt-12 lg:py-12 flex flex-col">
+      <div className="px-8 pt-12 lg:py-12 flex flex-col z-[1] relative z-[2]">
         <h1
           className={`text-[clamp(0rem,13vw,14rem)] font-bold tracking-tight leading-none transition-all duration-1000 ease-out whitespace-nowrap
           ${
@@ -104,7 +104,7 @@ export default function Hero() {
           </p>
           <Link
             href="/apply"
-            className="mt-10 px-10 py-4 block w-fit text-sm tracking-widest bg-black text-white hover:bg-neutral-800 transition-colors"
+            className="z-[2] mt-10 px-10 py-4 block w-fit text-sm tracking-widest bg-black text-white hover:bg-neutral-800 transition-colors"
           >
             Apply Now
           </Link>
@@ -114,8 +114,8 @@ export default function Hero() {
       <video
         id="hero-video"
         ref={videoRef}
-        src="/car.webm"
-        className="-mt-12 invert w-full md:max-w-150 lg:max-w-200 lg:absolute lg:bottom-4 lg:right-4"
+        src="/car.mp4"
+        className="-mt-12 w-full md:max-w-150 lg:max-w-200 lg:absolute lg:bottom-4 lg:right-4"
         muted
         playsInline
         preload="auto"

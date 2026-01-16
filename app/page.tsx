@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { TEAMS, FAQS } from "@/lib/constants";
 import AccordionItem from "./components/accordion-item";
-import ColorizedVideo from "./components/video";
 import Hero from "./components/hero";
 
 export default function Home() {
@@ -27,11 +26,7 @@ export default function Home() {
               id={t.id}
               className={"relative py-24 max-w-7xl mx-auto grid place-items-center md:grid-cols-[3fr_5fr]"}
             >
-              <ColorizedVideo
-                src={t.image}
-                color={t.bgColor}
-                className="w-full aspect-square max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:w-3/4 max-md:max-w-80"
-              />
+              <video src={t.image} muted loop autoPlay playsInline className="w-full aspect-square max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:w-3/4 max-md:max-w-80" />
 
               <div className="relative max-w-6xl mx-auto px-8 text-left w-full">
                 <div className="team-label text-sm tracking-[0.3em] uppercase opacity-70 mb-4">

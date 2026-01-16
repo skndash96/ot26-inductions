@@ -7,28 +7,27 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import clsx from "clsx";
 import { useAuth } from "@/hooks/use-auth";
+import { useApplication } from "@/hooks/use-application";
 
 export default function TeamSelectionPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const { preferences, phoneNumber: contextPhoneNumber, loading: appLoading, refresh } = useApplication();
 
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [saving, setSaving] = useState(false);
-  const [deadlinePassed, setDeadlinePassed] = useState(false);
+  const deadlinePassed = new Date() > new Date(DEADLINE);
 
   useEffect(() => {
-    if (new Date() > new Date(DEADLINE)) {
-      setDeadlinePassed(true);
-    }
-  }, []);
+    setSelectedTeams(preferences);
+  }, [preferences]);
 
   useEffect(() => {
-    if (authLoading) return;
-    if (user?.phoneNumber) {
-      setPhoneNumber(user.phoneNumber);
+    if (contextPhoneNumber) {
+      setPhoneNumber(contextPhoneNumber);
     }
-  }, [user, authLoading]);
+  }, [contextPhoneNumber]);
 
   const toggleTeam = (teamId: string) => {
     if (deadlinePassed) return;
@@ -67,6 +66,7 @@ export default function TeamSelectionPage() {
         preferences: selectedTeams,
         phoneNumber: sanitized,
       });
+      await refresh();
       router.push("/apply/questions");
     } catch (err: any) {
       toast.error(err.response?.data?.error || "Failed to save preferences.");
@@ -115,49 +115,54 @@ export default function TeamSelectionPage() {
 
         {/* Teams */}
         <div className="mt-24 space-y-10">
-          {TEAMS.map(team => {
-            const isSelected = selectedTeams.includes(team.id);
-            const index = selectedTeams.indexOf(team.id);
-            const disabled =
-              (!isSelected && selectedTeams.length >= TEAMS_PREF_COUNT) ||
-              deadlinePassed;
+          {(appLoading || authLoading) ? (
+            <div className="text-gray-400">
+              Loading…
+            </div>
+          ) : (
+            TEAMS.map(team => {
+              const isSelected = selectedTeams.includes(team.id);
+              const index = selectedTeams.indexOf(team.id);
+              const disabled =
+                (!isSelected && selectedTeams.length >= TEAMS_PREF_COUNT) ||
+                deadlinePassed;
 
-            return (
-              <button
-                key={team.id}
-                type="button"
-                onClick={() => !disabled && toggleTeam(team.id)}
-                disabled={disabled}
-                className={clsx(
-                  "w-full text-left transition-colors focus:outline-none",
-                  !disabled && "hover:bg-black/5 focus-visible:bg-black/5",
-                  disabled && "opacity-40 cursor-not-allowed"
-                )}
-              >
-                <div className={clsx("p-2 flex-1 border-l-2", isSelected ? "border-black" : "border-transparent")}>
-                  <div className="flex gap-4 items-baseline justify-between">
-                    <h2 className="text-3xl font-light tracking-tight">
-                      Team {team.name}
-                    </h2>
+              return (
+                <button
+                  key={team.id}
+                  type="button"
+                  onClick={() => !disabled && toggleTeam(team.id)}
+                  disabled={disabled}
+                  className={clsx(
+                    "w-full text-left transition-colors focus:outline-none",
+                    !disabled && "hover:bg-black/5 focus-visible:bg-black/5",
+                    disabled && "opacity-40 cursor-not-allowed"
+                  )}
+                >
+                  <div className={clsx("p-2 flex-1 border-l-2", isSelected ? "border-black" : "border-transparent")}>
+                    <div className="flex gap-4 items-baseline justify-between">
+                      <h2 className="text-3xl font-light tracking-tight">
+                        Team {team.name}
+                      </h2>
 
-                    <div className="flex items-center gap-6">
-                      {isSelected ? (
-                        <span className="text-2xl font-light text-gray-500">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                      ) : (
-                        !disabled && (
-                          <span className="text-xs tracking-widest text-gray-400 uppercase">
-                            Select
+                      <div className="flex items-center gap-6">
+                        {isSelected ? (
+                          <span className="text-2xl font-light text-gray-500">
+                            {String(index + 1).padStart(2, "0")}
                           </span>
-                        )
-                      )}
+                        ) : (
+                          !disabled && (
+                            <span className="text-xs tracking-widest text-gray-400 uppercase">
+                              Select
+                            </span>
+                          )
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            }))}
         </div>
       </section>
 
