@@ -18,6 +18,7 @@ export default function TeamSelectionPage() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [saving, setSaving] = useState(false);
   const deadlinePassed = new Date() > new Date(DEADLINE);
+  const alreadySelected = preferences.length > 0;
 
   useEffect(() => {
     setSelectedTeams(preferences);
@@ -84,9 +85,21 @@ export default function TeamSelectionPage() {
             Team Selection
           </h1>
           <p className="mt-6 text-lg text-gray-500">
-            Hello {user?.name || ""}, choose exactly {TEAMS_PREF_COUNT} teams. Order matters.
+            Hello {user?.name || ""}!
           </p>
         </div>
+
+        <ul className="pl-6 list-disc text-gray-600">
+          <li>
+            You can only apply to {TEAMS_PREF_COUNT} teams.
+          </li>
+          <li>
+            You cannot change the preferences after submission.
+          </li>
+          <li>
+            Usage of AI / GPT is not recommended.
+          </li>
+        </ul>
 
         {/* Phone */}
         <div className="mt-16 max-w-md space-y-3">
@@ -124,6 +137,7 @@ export default function TeamSelectionPage() {
               const isSelected = selectedTeams.includes(team.id);
               const index = selectedTeams.indexOf(team.id);
               const disabled =
+                alreadySelected ||
                 (!isSelected && selectedTeams.length >= TEAMS_PREF_COUNT) ||
                 deadlinePassed;
 
@@ -136,7 +150,8 @@ export default function TeamSelectionPage() {
                   className={clsx(
                     "w-full text-left transition-colors focus:outline-none",
                     !disabled && "hover:bg-black/5 focus-visible:bg-black/5",
-                    disabled && "opacity-40 cursor-not-allowed"
+                    disabled && !isSelected && "opacity-40",
+                    disabled && "cursor-not-allowed"
                   )}
                 >
                   <div className={clsx("p-2 flex-1 border-l-2", isSelected ? "border-black" : "border-transparent")}>
