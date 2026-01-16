@@ -59,7 +59,7 @@ export default function Hero() {
   return (
     <main className="mx-auto relative overflow-x-hidden w-screen lg:min-h-[calc(100vh-40px)]">
       {/* TEXT */}
-      <div className="px-8 pt-12 lg:py-12 flex flex-col relative z-[2]">
+      <div className="px-8 pt-12 lg:py-12 flex flex-col relative z-2">
         <h1 className="text-[clamp(0rem,13vw,14rem)] font-bold tracking-tight leading-none whitespace-nowrap">
           {scrambledText}
         </h1>
