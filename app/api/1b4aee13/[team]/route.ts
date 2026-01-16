@@ -3,18 +3,58 @@ import { utils, write } from "xlsx";
 import { db } from "@/lib/db";
 import { applications, responses, users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { TEAM_QUESTIONS, TEAMS } from "@/lib/constants";
+import { TEAM_QUESTIONS } from "@/lib/constants";
+import { unstable_cache } from "next/cache";
 
-export const runtime = "nodejs";
-export const revalidate = 600;
+const getWorkbook = unstable_cache(async (team: string) => {
+  const users = await loadData();
 
-// Pre-generate all teams + global
-export async function generateStaticParams() {
-  return [
-    { team: "all" },
-    ...TEAMS.map(t => ({ team: t.id })),
-  ];
-}
+  let rows: Record<string, any>[] = [];
+
+  if (team === "all") {
+    rows = users.map((u) => {
+      const row: any = {
+        Name: u.name,
+        Email: u.email,
+        Phone: u.phone,
+        "Pref 1": u.prefs[0],
+        "Pref 2": u.prefs[1],
+        createdAt: String(u.createdAt),
+      };
+
+      return row;
+    });
+  } else {
+    // ---- Per-team sheet
+    const qs = TEAM_QUESTIONS[team];
+
+    rows = users
+      .filter((u) => u.prefs.includes(team))
+      .map((u) => {
+        const row: any = {
+          Name: u.name,
+          Email: u.email,
+          Phone: u.phone,
+          createdAt: String(u.createdAt),
+        };
+        for (const q of qs) {
+          const ans = u.responses[team]?.find((r: any) => r.qid === q.id);
+          row[q.text] = String(ans?.a || "");
+        }
+
+        return row;
+      });
+  }
+
+  // ---- XLSX generation
+  const ws = utils.json_to_sheet(rows);
+  const wb = utils.book_new();
+  utils.book_append_sheet(wb, ws, "Responses");
+
+  return write(wb, { type: "buffer", bookType: "xlsx" });
+}, undefined, {
+  revalidate: 60 * 20,
+});
 
 async function loadData() {
   const appRows = await db
@@ -42,12 +82,13 @@ async function loadData() {
     if (!u) continue;
 
     const qs = TEAM_QUESTIONS[r.teamId] ?? [];
-    u.responses[r.teamId] = Object.entries(r.answers as Record<string, any>)
-      .map(([qid, a]) => ({
-        qid,
-        q: qs.find(q => q.id === qid)?.text ?? qid,
-        a,
-      }));
+    u.responses[r.teamId] = Object.entries(
+      r.answers as Record<string, any>,
+    ).map(([qid, a]) => ({
+      qid,
+      q: qs.find((q) => q.id === qid)?.text ?? qid,
+      a,
+    }));
   }
 
   return [...usersMap.values()];
@@ -55,57 +96,11 @@ async function loadData() {
 
 export async function GET(
   _req: Request,
-  { params: _params }: { params: Promise<{ team: string }> }
+  { params: _params }: { params: Promise<{ team: string }> },
 ) {
   const params = await _params;
-  const users = await loadData();
 
-  let rows: Record<string, any>[] = [];
-
-  if (params.team === "all") {
-    rows = users.map(u => {
-      const row: any = {
-        Name: u.name,
-        Email: u.email,
-        Phone: u.phone,
-        "Pref 1": u.prefs[0],
-        "Pref 2": u.prefs[1],
-        createdAt: String(u.createdAt),
-      };
-
-      return row;
-    });
-  } else {
-    // ---- Per-team sheet
-    const qs = TEAM_QUESTIONS[params.team];
-
-    rows = users
-      .filter(u => u.prefs.includes(params.team))
-      .map(u => {
-        const row: any = {
-          Name: u.name,
-          Email: u.email,
-          Phone: u.phone,
-          createdAt: String(u.createdAt),
-        };
-
-        for (const q of qs) {
-          const ans = u.responses[params.team]?.find(
-            (r: any) => r.qid === q.id
-          );
-          row[q.text] = String(ans?.a || "");
-        }
-
-        return row;
-      });
-  }
-
-  // ---- XLSX generation
-  const ws = utils.json_to_sheet(rows);
-  const wb = utils.book_new();
-  utils.book_append_sheet(wb, ws, "Responses");
-
-  const buffer = write(wb, { type: "buffer", bookType: "xlsx" });
+  const buffer = await getWorkbook(params.team);
 
   return new NextResponse(buffer, {
     headers: {
