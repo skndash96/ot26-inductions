@@ -106,6 +106,11 @@ export default function TeamSelectionPage() {
               You have already applied and your response is saved. Feel free to edit your answers.
             </li>
           )}
+          {user && user.email.slice(4, 6) !== "25" && (
+            <li className="text-red-800 opacity-70">
+              Since you are {user.email.slice(4, 6)}&apos;th batch, you are not eligible to apply. But feel free to enjoy the questionnaire!!
+            </li>
+          )}
         </ul>
 
         {/* Phone */}

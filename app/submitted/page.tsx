@@ -2,7 +2,7 @@ import { WHATSAPP_LINK } from "@/lib/constants";
 
 export default function SubmittedPage() {
   return (
-    <main className="px-8 py-12">
+    <main className="px-8 py-12 flex flex-col items-start">
         {/* Eyebrow */}
         <div className="mb-6 text-sm tracking-[0.3em] uppercase text-gray-400">
           Application Complete
@@ -14,7 +14,7 @@ export default function SubmittedPage() {
         </h1>
 
         {/* Body */}
-        <p className="mt-4 mx-auto max-w-xl text-lg leading-relaxed text-gray-600">
+        <p className="mt-4 text-lg leading-relaxed text-gray-600">
           Shortlisted candidates will be contacted after the evaluation process.
         </p>
 

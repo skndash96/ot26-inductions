@@ -80,8 +80,8 @@ export default function Hero() {
           </div>
 
           <p className="mt-6 max-w-xl">
-            Orientation is the entry point into the creative and technical
-            ecosystem of our community. It is not a formality — it is a filter.
+            Annual freshman fellowship ceremony of NIT Trichy. The team makes sure that every freshman feels welcomed, guided, and excited to start their college journey from day one.
+            Now you can be part of a close-knit team that works hard, has fun and creates unforgettable memories for the freshers. A million memories await you!
           </p>
 
           <Link
