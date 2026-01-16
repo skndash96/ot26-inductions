@@ -20,7 +20,7 @@ export default function AccordionItem({
       >
         <div className="flex justify-between items-baseline gap-8">
           <h3
-            className={`text-2xl font-light transition-colors ${
+            className={`text-xl md:text-2xl font-light transition-colors ${
               open ? "text-black" : "text-gray-800"
             }`}
           >

@@ -84,7 +84,7 @@ export default function TeamSelectionPage() {
             Team Selection
           </h1>
           <p className="mt-6 text-lg text-gray-500">
-            Choose exactly {TEAMS_PREF_COUNT} teams. Order matters.
+            Hello {user?.name || ""}, choose exactly {TEAMS_PREF_COUNT} teams. Order matters.
           </p>
         </div>
 

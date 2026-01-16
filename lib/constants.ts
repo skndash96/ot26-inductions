@@ -186,23 +186,28 @@ export const TEAM_QUESTIONS: Record<string, Question[]> = {
 
 export const FAQS = [
   {
-    question: "What is Orientation?",
+    question: "Who can apply?",
     answer:
-      "Orientation is the annual freshman fellowship ceremony of NIT Trichy. The team works to ensure that every freshman feels welcomed, guided, and excited to begin their college journey from day one.",
+      "This is an exclusive opportunity for freshers. If you're interested in being part of the team that welcomes the incoming batch, do grab your chance.",
   },
   {
     question: "Why should I apply?",
     answer:
-      "This is a great opportunity to be part of a close-knit team that works together to create a memorable experience for freshers. Along the way, you’ll build friendships, gain valuable experiences, and contribute to something meaningful.",
+      "To be part of a close-knit team that works together to create a memorable experience for freshers. Million memories await you!",
   },
   {
-    question: "Who can apply?",
+    question: "Can I apply to multiple teams?",
     answer:
-      "This opportunity is exclusively open to first-year students who are interested in being part of the team that welcomes the incoming batch.",
+      "Yes. You will be asked to rank your team preferences during the application process.",
   },
   {
     question: "Do I need prior experience?",
     answer:
       "No prior experience is required. What matters most is your enthusiasm, involvement, and willingness to contribute to the team.",
+  },
+  {
+    question: "What happens after selection?",
+    answer:
+      "If you get shortlisted based on your application, you will be contacted for further interviews.",
   },
 ];

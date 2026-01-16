@@ -14,9 +14,9 @@ export default function Home() {
         <Hero />
 
         {/* TEAMS INTRO */}
-        <section className="relative bg-[#121212] text-white text-center py-24">
+        <section className="px-4 relative bg-[#121212] text-white text-center py-24">
           <h2 className="text-6xl font-light tracking-tight">Teams</h2>
-          <p className="mt-4 max-w-xl mx-auto text-lg text-neutral-300">
+          <p className="mt-4 max-w-xl mx-auto text-neutral-400">
             Each team operates independently, with its own standards, culture,
             and expectations. Choose carefully.
           </p>
@@ -25,7 +25,7 @@ export default function Home() {
             <section
               key={t.id}
               id={t.id}
-              className={"relative py-24 px-8 max-w-7xl mx-auto grid place-items-center md:grid-cols-[3fr_5fr]"}
+              className={"relative py-24 max-w-7xl mx-auto grid place-items-center md:grid-cols-[3fr_5fr]"}
             >
               <ColorizedVideo
                 src={t.image}

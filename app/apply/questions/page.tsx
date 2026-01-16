@@ -125,6 +125,7 @@ export default function QuestionsPage() {
   const next = async () => {
     if (!deadlinePassed) await saveTeam();
     setCurrentIndex((i) => Math.min(i + 1, preferences.length - 1));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const prev = () => {
@@ -186,7 +187,7 @@ export default function QuestionsPage() {
               </div>
 
               <h2 className="my-6 text-2xl font-semibold leading-snug">
-                {q.text} {!q.isOptional && <RequiredText />}
+                {q.text}{!q.isOptional && <span className="text-red-700"> *</span>}
               </h2>
 
               {/* TEXT */}
@@ -309,5 +310,3 @@ export default function QuestionsPage() {
     </main>
   );
 }
-
-const RequiredText = () => <span className="text-red-500"> *</span>;

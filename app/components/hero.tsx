@@ -15,38 +15,33 @@ export default function Hero() {
 
   // Scramble effect while video is loading/playing
   useEffect(() => {
-    if (phase === "video") {
-      let iteration = 0;
-
-      intervalRef.current = setInterval(() => {
-        setScrambledText(
-          TARGET.split("")
-            .map((char, index) => {
-              if (index < iteration) {
-                return TARGET[index];
-              }
-              return CHARS[Math.floor(Math.random() * CHARS.length)];
-            })
-            .join(""),
-        );
-
-        iteration += 1 / 8;
-
-        if (iteration >= TARGET.length) {
-          iteration = 0;
-        }
-      }, 50);
-    } else {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-      setTimeout(() => setScrambledText(TARGET), 0);
+    if (phase !== "video") {
+      setScrambledText(TARGET);
+      return;
     }
 
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
+    let iteration = 0;
+
+    intervalRef.current = setInterval(() => {
+      setScrambledText(
+        TARGET.split("")
+          .map((_, i) =>
+            i < iteration
+              ? TARGET[i]
+              : CHARS[Math.floor(Math.random() * CHARS.length)],
+          )
+          .join(""),
+      );
+
+      iteration++;
+
+      if (iteration > TARGET.length) {
+        iteration = TARGET.length;
       }
+    }, 50);
+
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [phase]);
 
@@ -56,6 +51,12 @@ export default function Hero() {
       setTimeout(() => setPhase("headline"), 0);
       return;
     }
+
+    video.playbackRate = 1.5;
+    video.play().catch(() => {
+      // autoplay might fail silently on some browsers
+    });
+
     const advance = () => setPhase("headline");
     video.addEventListener("ended", advance);
     video.addEventListener("error", advance);
@@ -73,10 +74,10 @@ export default function Hero() {
   }, [phase]);
 
   return (
-    <main className="mx-auto relative h-[calc(100vh-40px)] overflow-x-hidden w-screen">
-      <div className="px-8 py-12 flex flex-col">
+    <main className="mx-auto relative overflow-x-hidden w-screen lg:min-h-[calc(100vh-40px)]">
+      <div className="px-8 pt-12 lg:py-12 flex flex-col">
         <h1
-          className={`text-[clamp(0rem,13vw,14rem)] font-bold tracking-tight leading-none transition-all duration-1000 ease-out
+          className={`text-[clamp(0rem,13vw,14rem)] font-bold tracking-tight leading-none transition-all duration-1000 ease-out whitespace-nowrap
           ${
             phase !== "video"
               ? "opacity-100 translate-y-0"
@@ -114,21 +115,11 @@ export default function Hero() {
         id="hero-video"
         ref={videoRef}
         src="/car.webm"
-        className="-mt-20 invert w-full max-w-100 sm:max-w-100 md:max-w-150 lg:max-w-200 lg:absolute lg:bottom-4 lg:right-4"
-        autoPlay
+        className="-mt-12 invert w-full md:max-w-150 lg:max-w-200 lg:absolute lg:bottom-4 lg:right-4"
         muted
         playsInline
         preload="auto"
       />
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-        const video = document.getElementById("hero-video");
-        video.playbackRate = 1.5;
-        video.play();
-      `,
-        }}
-      ></script>
     </main>
   );
 }
