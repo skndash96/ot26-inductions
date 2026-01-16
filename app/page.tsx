@@ -5,6 +5,7 @@ import { TEAMS, FAQS } from "@/lib/constants";
 import AccordionItem from "./components/accordion-item";
 import Hero from "./components/hero";
 import { useEffect } from "react";
+import Image from "next/image";
 
 export default function Home() {
   useEffect(() => {
@@ -37,16 +38,11 @@ export default function Home() {
                 "relative py-24 max-w-7xl mx-auto grid place-items-center md:grid-cols-[3fr_5fr]"
               }
             >
-              <video
+              <Image
                 src={t.image}
-                muted
-                loop
-                autoPlay
-                playsInline
-                preload="auto"
-                disablePictureInPicture
-                controls={false}
-                aria-hidden="true"
+                alt={t.name}
+                width={400}
+                height={400}
                 className="w-full aspect-square max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:w-3/4 max-md:max-w-80"
               />
 

@@ -1,63 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-
-type HeroPhase = "video" | "headline" | "content";
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
 const TARGET = "ORIENTATION";
 
 export default function Hero() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const isReload =
+    typeof performance !== "undefined" &&
+    performance.getEntriesByType("navigation")[0]?.entryType === "reload";
 
-  const [phase, setPhase] = useState<HeroPhase>("video");
-  const [scrambledText, setScrambledText] = useState("");
-  const [videoStarted, setVideoStarted] = useState(false);
+  const shouldAnimate = !isReload;
 
-  /* -----------------------------
-     VIDEO PLAYBACK (SOURCE OF TRUTH)
-  ------------------------------*/
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) {
-      setPhase("headline");
-      return;
-    }
-
-    const advance = () => setPhase("headline");
-
-    const startPlayback = async () => {
-      try {
-        video.muted = true;
-        video.playbackRate = 1.5;
-        await video.play();
-        setVideoStarted(true); // 🔑 sync point
-      } catch {
-        advance();
-      }
-    };
-
-    if (video.readyState >= 1) {
-      startPlayback();
-    } else {
-      video.addEventListener("loadedmetadata", startPlayback, { once: true });
-    }
-
-    video.addEventListener("ended", advance);
-    video.addEventListener("error", advance);
-
-    return () => {
-      video.removeEventListener("ended", advance);
-      video.removeEventListener("error", advance);
-    };
-  }, []);
+  const [scrambledText, setScrambledText] = useState(
+    shouldAnimate ? "" : TARGET
+  );
+  const [showContent, setShowContent] = useState(!shouldAnimate);
 
   /* -----------------------------
-     TEXT SCRAMBLE (TRULY PARALLEL)
+     SCRAMBLE (ONLY IF ANIMATING)
   ------------------------------*/
   useEffect(() => {
-    if (phase !== "video" || !videoStarted) return;
+    if (!shouldAnimate) return;
 
     let iteration = 0;
 
@@ -74,25 +39,21 @@ export default function Hero() {
     }, 50);
 
     return () => clearInterval(id);
-  }, [phase, videoStarted]);
+  }, [shouldAnimate]);
 
   /* -----------------------------
-     ENSURE FINAL TEXT
+     TIMELINE (ONLY IF ANIMATING)
   ------------------------------*/
   useEffect(() => {
-    if (phase !== "video") {
+    if (!shouldAnimate) return;
+
+    const t = setTimeout(() => {
       setScrambledText(TARGET);
-    }
-  }, [phase]);
+      setShowContent(true);
+    }, 600);
 
-  /* -----------------------------
-     HEADLINE → CONTENT DELAY
-  ------------------------------*/
-  useEffect(() => {
-    if (phase !== "headline") return;
-    const t = setTimeout(() => setPhase("content"), 400);
     return () => clearTimeout(t);
-  }, [phase]);
+  }, [shouldAnimate]);
 
   return (
     <main className="mx-auto relative overflow-x-hidden w-screen lg:min-h-[calc(100vh-40px)]">
@@ -103,11 +64,15 @@ export default function Hero() {
         </h1>
 
         <div
-          className={`transition-all duration-400 ease-out ${
-            phase === "content"
-              ? "opacity-100 translate-y-0"
-              : "opacity-0 -translate-y-8"
-          }`}
+          className={
+            shouldAnimate
+              ? `transition-all duration-500 ease-out ${
+                  showContent
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 -translate-y-8"
+                }`
+              : "opacity-100 translate-y-0"
+          }
         >
           <div className="text-[clamp(1.2rem,2.5vw,2.8rem)] tracking-wide">
             Inductions &apos;26
@@ -127,15 +92,11 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* VIDEO */}
-      <video
-        ref={videoRef}
-        src="/car.mp4"
-        muted
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-        aria-hidden="true"
+      {/* GIF */}
+      <img
+        src="/car.gif"
+        alt="Car animation"
+        draggable={false}
         className="-mt-12 w-full md:max-w-150 lg:max-w-200 lg:absolute lg:bottom-4 lg:right-4"
       />
     </main>
