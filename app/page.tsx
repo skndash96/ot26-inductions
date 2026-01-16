@@ -1,21 +1,10 @@
-"use client";
-
 import Link from "next/link";
 import { TEAMS, FAQS } from "@/lib/constants";
 import AccordionItem from "./components/accordion-item";
 import Hero from "./components/hero";
-import { useEffect } from "react";
 import Image from "next/image";
 
 export default function Home() {
-  useEffect(() => {
-    const videos = document.querySelectorAll("video.aspect-square");
-    videos.forEach((v) => {
-      v.muted = true;
-      v.play().catch(() => {});
-    });
-  }, []);
-
   return (
     <>
       <div className="">

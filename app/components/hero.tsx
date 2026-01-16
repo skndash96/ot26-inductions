@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
 const TARGET = "ORIENTATION";
@@ -93,7 +94,9 @@ export default function Hero() {
       </div>
 
       {/* GIF */}
-      <img
+      <Image
+        width={600}
+        height={400}
         src="/car.gif"
         alt="Car animation"
         draggable={false}
