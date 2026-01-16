@@ -93,7 +93,11 @@ export default function QuestionsPage() {
   };
 
   const prev = () => {
-    setCurrentIndex((i) => Math.max(i - 1, 0));
+    if (currentIndex === 0) {
+      router.back();
+    } else {
+      setCurrentIndex((i) => Math.max(i - 1, 0));
+    }
   };
 
   const submitAll = async () => {
@@ -240,8 +244,7 @@ export default function QuestionsPage() {
         <nav className="mt-20 w-fit ml-auto flex gap-16">
           <button
             onClick={prev}
-            disabled={currentIndex === 0}
-            className="opacity-60 hover:opacity-100 disabled:opacity-30 whitespace-nowrap"
+            className="disabled:opacity-30 whitespace-nowrap"
           >
             ← BACK
           </button>
@@ -250,7 +253,7 @@ export default function QuestionsPage() {
             <button
               onClick={next}
               disabled={!isTeamComplete}
-              className="whitespace-nowrap disabled:opacity-30"
+              className="whitespace-nowrap underline disabled:opacity-30"
             >
               CONTINUE →
             </button>

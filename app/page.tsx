@@ -4,8 +4,17 @@ import Link from "next/link";
 import { TEAMS, FAQS } from "@/lib/constants";
 import AccordionItem from "./components/accordion-item";
 import Hero from "./components/hero";
+import { useEffect } from "react";
 
 export default function Home() {
+  useEffect(() => {
+    const videos = document.querySelectorAll("video.aspect-square");
+    videos.forEach((v) => {
+      v.muted = true;
+      v.play().catch(() => {});
+    });
+  }, []);
+
   return (
     <>
       <div className="">
@@ -24,9 +33,22 @@ export default function Home() {
             <section
               key={t.id}
               id={t.id}
-              className={"relative py-24 max-w-7xl mx-auto grid place-items-center md:grid-cols-[3fr_5fr]"}
+              className={
+                "relative py-24 max-w-7xl mx-auto grid place-items-center md:grid-cols-[3fr_5fr]"
+              }
             >
-              <video src={t.image} muted loop autoPlay playsInline className="w-full aspect-square max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:w-3/4 max-md:max-w-80" />
+              <video
+                src={t.image}
+                muted
+                loop
+                autoPlay
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                controls={false}
+                aria-hidden="true"
+                className="w-full aspect-square max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:w-3/4 max-md:max-w-80"
+              />
 
               <div className="relative max-w-6xl mx-auto px-8 text-left w-full">
                 <div className="team-label text-sm tracking-[0.3em] uppercase opacity-70 mb-4">
@@ -45,7 +67,7 @@ export default function Home() {
                 <Link
                   href="/apply"
                   style={{
-                    backgroundColor: t.bgColor
+                    backgroundColor: t.bgColor,
                   }}
                   className="mt-10 px-12 py-5 group inline-flex items-center text-sm tracking-widest uppercase transition-colors"
                 >

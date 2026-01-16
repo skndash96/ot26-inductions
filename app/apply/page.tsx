@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TEAMS, DEADLINE, TEAMS_PREF_COUNT } from "@/lib/constants";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -12,13 +12,15 @@ import { useApplication } from "@/hooks/use-application";
 export default function TeamSelectionPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const { preferences, phoneNumber: contextPhoneNumber, loading: appLoading, refresh } = useApplication();
+  const { preferences, responses, phoneNumber: contextPhoneNumber, loading: appLoading, refresh } = useApplication();
 
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [saving, setSaving] = useState(false);
   const deadlinePassed = new Date() > new Date(DEADLINE);
-  const alreadySelected = preferences.length > 0;
+  const alreadySelected = useMemo(() => {
+    return preferences.length > 0 && preferences.every(pref => !!responses[pref]);
+  }, [preferences, responses]);
 
   useEffect(() => {
     setSelectedTeams(preferences);
@@ -99,6 +101,11 @@ export default function TeamSelectionPage() {
           <li>
             Usage of AI / GPT is not recommended.
           </li>
+          {alreadySelected && (
+            <li className="text-green-600">
+              You have already applied and your response is saved. Feel free to edit your answers.
+            </li>
+          )}
         </ul>
 
         {/* Phone */}

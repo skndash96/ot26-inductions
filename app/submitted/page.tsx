@@ -10,13 +10,11 @@ export default function SubmittedPage() {
 
         {/* Title */}
         <h1 className="text-[clamp(2.8rem,6vw,4.5rem)] font-extrabold tracking-tight leading-none">
-          You’re done.
+          Response submitted
         </h1>
 
         {/* Body */}
         <p className="mt-4 mx-auto max-w-xl text-lg leading-relaxed text-gray-600">
-          Your responses have been successfully submitted.
-          <br />
           Shortlisted candidates will be contacted after the evaluation process.
         </p>
 

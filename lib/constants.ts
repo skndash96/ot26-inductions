@@ -155,7 +155,7 @@ export const TEAM_QUESTIONS: Record<string, Question[]> = {
     },
   ],
 
-  guest: [
+  glnp: [
     {
       id: "gl-panel-topic",
       type: "text",
