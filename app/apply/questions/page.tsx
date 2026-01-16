@@ -136,10 +136,9 @@ export default function QuestionsPage() {
     setSubmitting(true);
     try {
       await saveTeam();
-      toast.success("Responses saved.");
-      router.push("/");
+      router.push("/submitted");
     } catch {
-      toast.error("Submission failed.");
+      toast.error("Submission failed. Try again later");
     } finally {
       setSubmitting(false);
     }
@@ -234,8 +233,7 @@ export default function QuestionsPage() {
                       />
                       <span className="text-lg">
                         {opt}
-                        {!q.isOptional && <RequiredText />}
-                      </span>{" "}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -267,7 +265,6 @@ export default function QuestionsPage() {
                         />
                         <span className="text-lg">
                           {opt}
-                          {' '}{!q.isOptional && <RequiredText />}
                         </span>
                       </label>
                     );
@@ -283,7 +280,7 @@ export default function QuestionsPage() {
           <button
             onClick={prev}
             disabled={currentIndex === 0}
-            className="opacity-60 hover:opacity-100 disabled:opacity-20 whitespace-nowrap"
+            className="opacity-60 hover:opacity-100 disabled:opacity-30 whitespace-nowrap"
           >
             ← BACK
           </button>
@@ -292,7 +289,7 @@ export default function QuestionsPage() {
             <button
               onClick={next}
               disabled={!isTeamComplete}
-              className="whitespace-nowrap disabled:opacity-50"
+              className="whitespace-nowrap disabled:opacity-30"
             >
               CONTINUE →
             </button>
@@ -300,7 +297,7 @@ export default function QuestionsPage() {
             !deadlinePassed && (
               <button
                 onClick={submitAll || !isTeamComplete}
-                disabled={submitting}
+                disabled={!isTeamComplete || submitting}
                 className="font-semibold disabled:opacity-50"
               >
                 {submitting ? "Submitting…" : "Submit"}

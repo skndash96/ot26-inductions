@@ -1,3 +1,5 @@
+export const WHATSAPP_LINK = "https://chat.whatsapp.com/IiOKDp3DYAu3LstqB2lIhJ"
+
 export const TEAMS = [
   {
     id: "events",
@@ -58,97 +60,149 @@ export interface Question {
 export const TEAM_QUESTIONS: Record<string, Question[]> = {
   content: [
     {
-      id: "content_q1",
+      id: "retell-story-context-shift",
       type: "text",
-      text: "Why do you want to be part of the Content Team, and what kind of writing or communication work excites you most?",
+      text: "Take a well-known story, myth, or pop-culture universe and retell it in an entirely different context or time period. Focus on how this change reshapes the characters and themes.",
     },
     {
-      id: "content_q2",
+      id: "voiceless-perspective",
       type: "text",
-      text: "Share a piece of writing, script, caption, or speech you’re proud of. If unpublished, briefly explain the context.",
+      text: "Write a short piece (maximum 100 words) from the perspective of something that usually doesn’t have a voice. What does it notice that others don’t?",
     },
     {
-      id: "content_q3",
+      id: "single-line-world",
       type: "text",
-      text: "How do you usually approach editing or refining your work after feedback?",
+      text: "Write a single sentence that hints at a much larger world or backstory without explaining it. (Maximum one line.)",
+    },
+    {
+      id: "convincing-wrong-explanation",
+      type: "text",
+      text: "Explain a real, well-known thing completely incorrectly, but make it convincing. (Maximum five lines.)",
+    },
+    {
+      id: "worst-fit-pitch",
+      type: "text",
+      text: "Convince us why you would be the absolute worst fit for this team.",
     },
   ],
 
   design: [
     {
-      id: "design_q1",
-      type: "text",
-      text: "Link your portfolio or share samples of your design work. If you don’t have a portfolio, describe a project you’ve worked on.",
+      id: "design-domain",
+      type: "mcq_multi",
+      text: "Which domain are you most excited to work in?",
+      options: [
+        "Graphic Design",
+        "Video Editing",
+        "3D Design",
+        "Digital Art",
+        "Others",
+      ],
     },
     {
-      id: "design_q2",
+      id: "design-inspiration",
       type: "text",
-      text: "What does good design mean to you beyond aesthetics?",
+      text: "Where do you generally get your inspiration for design from?",
     },
     {
-      id: "design_q3",
-      type: "mcq_single",
-      text: "Which area are you most interested in?",
-      options: ["UI/UX", "Graphic Design", "Motion / Video", "Branding"],
+      id: "logo-redesign",
+      type: "text",
+      text: "If you could redesign any famous logo, which one would you pick and why?",
+    },
+    {
+      id: "life-trailer-music",
+      type: "text",
+      text: "Which music director would you trust to score your life’s trailer?",
+    },
+    {
+      id: "ot-design-feature",
+      type: "text",
+      text: "What is your favourite feature of OT design from the previous edition?",
+    },
+    {
+      id: "portfolio-link",
+      type: "text",
+      text: "Share a Google Drive link to your previous design works (make sure access is enabled).",
+      isOptional: true,
     },
   ],
 
   events: [
     {
-      id: "events_q1",
+      id: "fictional-bar-conversation",
       type: "text",
-      text: "Have you been involved in planning or managing events before? Describe your role and responsibilities.",
+      text: "Munna Bhai, Kosaksi Pasapugazh, and Pushpa Raj find themselves seated at the same bar. Write the complete conversation that unfolds.",
     },
     {
-      id: "events_q2",
+      id: "orientation-33-words",
       type: "text",
-      text: "What do you think makes an event feel well-executed from a participant’s perspective?",
+      text: "Elaborate what Orientation ’25 means to you in exactly 33 words, without using the letter 'E' anywhere.",
     },
     {
-      id: "events_q3",
+      id: "cavemen-barn-hall",
       type: "text",
-      text: "How do you usually handle last-minute problems or unexpected changes?",
+      text: "You walk into Barn Hall and discover every first-year has been replaced by cavemen. How would you engage, entertain, and keep them involved?",
+    },
+    {
+      id: "team-experience",
+      type: "text",
+      text: "Share a past experience where you worked as part of a team. What is one positive habit or practice from that experience that you would bring into the OT team?",
+    },
+    {
+      id: "flashmob-or-sings",
+      type: "text",
+      text: "Would you rather be a part of OT Flashmob or OT Sings? Also mention a song you’d like to choreograph or sing.",
     },
   ],
 
   guest: [
     {
-      id: "guest_q1",
+      id: "gl-panel-topic",
       type: "text",
-      text: "Why are guest lectures and proshows important to Orientation, in your opinion?",
+      text: "If you have a scientist, a painter, and a businessman on a panel, what would be the topic of the guest lecture?",
     },
     {
-      id: "guest_q2",
+      id: "alumni-panel-pitch",
       type: "text",
-      text: "If given responsibility, how would you go about selecting a speaker or performer for Orientation?",
+      text: "Name your favorite Bollywood celebrity. You have to convince them to join our Alumni Panel Guest Lecture. Explain your approach.",
     },
     {
-      id: "guest_q3",
+      id: "barn-informals-proshow",
       type: "text",
-      text: "What do you think matters more during a live session: content, flow, or logistics? Explain your choice.",
+      text: "You have been assigned to conduct a proshow on Barn Informals. What are your ideas, and how would you include all freshers within the limited space?",
+    },
+    {
+      id: "gl-promotion-strategy",
+      type: "text",
+      text: "As a guest lecture manager, what would you do to promote your event among the freshers?",
+    },
+    {
+      id: "hybrid-event-idea",
+      type: "text",
+      text: "If you had to plan one event that blends a guest lecture and a proshow, what would it look like?",
     },
   ],
 };
 
 export const FAQS = [
   {
+    question: "What is Orientation?",
+    answer:
+      "Orientation is the annual freshman fellowship ceremony of NIT Trichy. The team works to ensure that every freshman feels welcomed, guided, and excited to begin their college journey from day one.",
+  },
+  {
+    question: "Why should I apply?",
+    answer:
+      "This is a great opportunity to be part of a close-knit team that works together to create a memorable experience for freshers. Along the way, you’ll build friendships, gain valuable experiences, and contribute to something meaningful.",
+  },
+  {
     question: "Who can apply?",
     answer:
-      "Any student with a genuine interest in learning and contributing can apply. Prior experience helps, but it is not mandatory.",
+      "This opportunity is exclusively open to first-year students who are interested in being part of the team that welcomes the incoming batch.",
   },
   {
-    question: "Can I apply to multiple teams?",
+    question: "Do I need prior experience?",
     answer:
-      "Yes. You will be asked to rank your team preferences during the application process.",
-  },
-  {
-    question: "Is this a time commitment?",
-    answer:
-      "Yes. Each team expects consistent participation. Orientation is designed to be intensive so expectations are clear from the start.",
-  },
-  {
-    question: "What happens after selection?",
-    answer:
-      "Selected candidates move into a probation phase, working closely with their teams before full induction.",
+      "No prior experience is required. What matters most is your enthusiasm, involvement, and willingness to contribute to the team.",
   },
 ];

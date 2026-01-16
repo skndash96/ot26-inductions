@@ -137,7 +137,7 @@ export default function TeamSelectionPage() {
                 <div className={clsx("p-2 flex-1 border-l-2", isSelected ? "border-black" : "border-transparent")}>
                   <div className="flex gap-4 items-baseline justify-between">
                     <h2 className="text-3xl font-light tracking-tight">
-                      {team.name}
+                      Team {team.name}
                     </h2>
 
                     <div className="flex items-center gap-6">
