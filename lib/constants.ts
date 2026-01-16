@@ -24,7 +24,7 @@ export const TEAMS = [
     description:
       "This team curates some of Orientation’s most anticipated moments. From speakers to performers, they manage logistics and flow to create sessions that inspire, entertain, and remain impactful long after they end.",
     image: "/mic.webm",
-    bgColor: "#2FAF9A", // desaturated teal
+    bgColor: "#3c8c7f", // desaturated teal
   },
   {
     id: "content",
@@ -51,6 +51,7 @@ export interface Question {
   id: string;
   type: QuestionType;
   text: string;
+  isOptional?: boolean;
   options?: string[];
 }
 

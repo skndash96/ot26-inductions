@@ -61,6 +61,8 @@ export default function QuestionsPage() {
     const questions = TEAM_QUESTIONS[teamId] || [];
 
     return questions.every((q) => {
+      if (q.isOptional) return true;
+
       const value = teamAnswers[q.id];
 
       if (q.type === "text") {
@@ -79,7 +81,7 @@ export default function QuestionsPage() {
     });
   }, [responses, teamId]);
 
-  const updateAnswer = (qid: string, value: any) => {
+  const updateAnswer = (qid: string, value: string) => {
     if (deadlinePassed) return;
     setResponses((prev) => ({
       ...prev,
@@ -185,7 +187,7 @@ export default function QuestionsPage() {
               </div>
 
               <h2 className="my-6 text-2xl font-semibold leading-snug">
-                {q.text}
+                {q.text} {!q.isOptional && <RequiredText />}
               </h2>
 
               {/* TEXT */}
@@ -230,7 +232,10 @@ export default function QuestionsPage() {
                         disabled={deadlinePassed}
                         className="accent-black"
                       />
-                      <span className="text-lg">{opt}</span>
+                      <span className="text-lg">
+                        {opt}
+                        {!q.isOptional && <RequiredText />}
+                      </span>{" "}
                     </label>
                   ))}
                 </div>
@@ -260,7 +265,10 @@ export default function QuestionsPage() {
                           disabled={deadlinePassed}
                           className="accent-black"
                         />
-                        <span className="text-lg">{opt}</span>
+                        <span className="text-lg">
+                          {opt}
+                          {' '}{!q.isOptional && <RequiredText />}
+                        </span>
                       </label>
                     );
                   })}
@@ -304,3 +312,5 @@ export default function QuestionsPage() {
     </main>
   );
 }
+
+const RequiredText = () => <span className="text-red-500"> *</span>;

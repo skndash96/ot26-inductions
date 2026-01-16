@@ -9,34 +9,31 @@ import Hero from "./components/hero";
 export default function Home() {
   return (
     <>
-      <main className="">
+      <div className="">
         {/* HERO */}
         <Hero />
 
         {/* TEAMS INTRO */}
         <section className="relative bg-[#121212] text-white text-center py-24">
-              <h2 className="text-6xl font-light tracking-tight">Teams</h2>
-              <p className="mt-4 max-w-xl mx-auto text-lg text-neutral-300">
-                Each team operates independently, with its own standards,
-                culture, and expectations. Choose carefully.
-              </p>
-        </section>
+          <h2 className="text-6xl font-light tracking-tight">Teams</h2>
+          <p className="mt-4 max-w-xl mx-auto text-lg text-neutral-300">
+            Each team operates independently, with its own standards, culture,
+            and expectations. Choose carefully.
+          </p>
 
-        {TEAMS.map((t, idx) => (
-          <section
-            key={t.id}
-            id={t.id}
-            style={{ backgroundColor: t.bgColor }}
-            className="relative py-24 px-8 grid md:grid-cols-[3fr_5fr] place-items-center"
-          >
-            <ColorizedVideo
-              src={t.image}
-              opacity={t.id === "content" ? 0.4 : 0.5}
-              className="w-full aspect-square max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:w-3/4 max-md:max-w-80"
-            />
+          {TEAMS.map((t, idx) => (
+            <section
+              key={t.id}
+              id={t.id}
+              className={"relative py-24 px-8 max-w-7xl mx-auto grid place-items-center md:grid-cols-[3fr_5fr]"}
+            >
+              <ColorizedVideo
+                src={t.image}
+                color={t.bgColor}
+                className="w-full aspect-square max-md:absolute max-md:top-1/2 max-md:left-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 max-md:w-3/4 max-md:max-w-80"
+              />
 
-            <div className="relative max-w-6xl mx-auto px-8 w-full">
-              <div className="">
+              <div className="relative max-w-6xl mx-auto px-8 text-left w-full">
                 <div className="team-label text-sm tracking-[0.3em] uppercase opacity-70 mb-4">
                   {String(idx + 1).padStart(2, "0")} / {t.id}
                 </div>
@@ -52,7 +49,10 @@ export default function Home() {
 
                 <Link
                   href="/apply"
-                  className="mt-10 px-12 py-5 inline-flex items-center text-sm tracking-widest uppercase bg-black text-white transition-colors"
+                  style={{
+                    backgroundColor: t.bgColor
+                  }}
+                  className="mt-10 px-12 py-5 group inline-flex items-center text-sm tracking-widest uppercase transition-colors"
                 >
                   Apply for {t.id}
                   <span className="ml-2 transform group-hover:translate-x-2 transition-transform">
@@ -60,9 +60,9 @@ export default function Home() {
                   </span>
                 </Link>
               </div>
-            </div>
-          </section>
-        ))}
+            </section>
+          ))}
+        </section>
 
         {/* FAQS */}
         <section className="">
@@ -82,7 +82,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       <footer className="px-4 py-12 text-center opacity-95 text-sm">
         Made with <span className="grayscale">❤️</span> by the OTD

@@ -27,7 +27,7 @@ export default function Hero() {
               }
               return CHARS[Math.floor(Math.random() * CHARS.length)];
             })
-            .join("")
+            .join(""),
         );
 
         iteration += 1 / 8;
@@ -73,13 +73,48 @@ export default function Hero() {
   }, [phase]);
 
   return (
-    <section className="px-8 py-12 mx-auto relative h-[calc(100vh-40px)] flex flex-col overflow-x-hidden w-screen">
-      {/* VIDEO — ALWAYS PRESENT */}
+    <main className="mx-auto relative h-[calc(100vh-40px)] overflow-x-hidden w-screen">
+      <div className="px-8 py-12 flex flex-col">
+        <h1
+          className={`text-[clamp(0rem,13vw,14rem)] font-bold tracking-tight leading-none transition-all duration-1000 ease-out
+          ${
+            phase !== "video"
+              ? "opacity-100 translate-y-0"
+              : "opacity-100 translate-y-0"
+          }`}
+        >
+          {scrambledText}
+        </h1>
+
+        {/* SUPPORTING CONTENT */}
+        <div
+          className={`transition-all duration-400 ease-out ${
+            phase === "content"
+              ? "opacity-100 translate-y-0"
+              : "opacity-0 -translate-y-8"
+          }`}
+        >
+          <div className="text-[clamp(1.2rem,2.5vw,2.8rem)] tracking-wide">
+            Inductions &apos;26
+          </div>
+          <p className="mt-6 max-w-xl">
+            Orientation is the entry point into the creative and technical
+            ecosystem of our community. It is not a formality — it is a filter.
+          </p>
+          <Link
+            href="/apply"
+            className="mt-10 px-10 py-4 block w-fit text-sm tracking-widest bg-black text-white hover:bg-neutral-800 transition-colors"
+          >
+            Apply Now
+          </Link>
+        </div>
+      </div>
+
       <video
         id="hero-video"
         ref={videoRef}
         src="/car.webm"
-        className="invert absolute bottom-4 right-4 w-full md:max-w-100 lg:max-w-150 xl:max-w-200"
+        className="-mt-20 invert w-full max-w-100 sm:max-w-100 md:max-w-150 lg:max-w-200 lg:absolute lg:bottom-4 lg:right-4"
         autoPlay
         muted
         playsInline
@@ -94,41 +129,6 @@ export default function Hero() {
       `,
         }}
       ></script>
-
-      {/* HEADLINE WITH SCRAMBLE */}
-      <h1
-        className={`text-[clamp(0rem,13vw,14rem)] font-bold tracking-tight leading-none transition-all duration-1000 ease-out
-        ${
-          phase !== "video"
-            ? "opacity-100 translate-y-0"
-            : "opacity-100 translate-y-0"
-        }`}
-      >
-        {scrambledText}
-      </h1>
-
-      {/* SUPPORTING CONTENT */}
-      <div
-        className={`transition-all duration-700 ease-out ${
-          phase === "content"
-            ? "opacity-100 translate-x-0"
-            : "opacity-0 -translate-x-8"
-        }`}
-      >
-        <div className="text-[clamp(1.2rem,2.5vw,2.8rem)] tracking-wide">
-          Inductions &apos;26
-        </div>
-        <p className="mt-6 max-w-xl">
-          Orientation is the entry point into the creative and technical
-          ecosystem of our community. It is not a formality — it is a filter.
-        </p>
-        <Link
-          href="/apply"
-          className="mt-10 px-10 py-4 block w-fit text-sm tracking-widest bg-black text-white hover:bg-neutral-800 transition-colors"
-        >
-          Apply Now
-        </Link>
-      </div>
-    </section>
+    </main>
   );
 }

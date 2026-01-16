@@ -3,13 +3,13 @@ import { useEffect, useRef, useCallback } from "react";
 
 export default function ColorizedVideo({
   src,
-  // color,
-  opacity,
+  color,
+  style,
   className,
 }: {
   src: string;
+  style?: React.CSSProperties;
   color?: string;
-  opacity?: number;
   className?: string;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -96,6 +96,17 @@ export default function ColorizedVideo({
 
         // Draw video frame
         ctx.drawImage(video, sx, sy, sSize, sSize, dx, dy, dw, dh);
+
+        if (color) {
+          ctx.globalCompositeOperation = "multiply";
+          ctx.fillStyle = color;
+          ctx.fillRect(dx, dy, dw, dh);
+
+          ctx.globalCompositeOperation = "destination-in";
+          ctx.drawImage(video, sx, sy, sSize, sSize, dx, dy, dw, dh);
+
+          ctx.globalCompositeOperation = "source-over";
+        }
       }
 
       rafIdRef.current = requestAnimationFrame(draw);
@@ -129,14 +140,14 @@ export default function ColorizedVideo({
         cancelAnimationFrame(rafIdRef.current);
       }
     };
-  }, [src, resizeCanvas]);
+  }, [src, resizeCanvas, color]);
 
   return (
-    <div ref={containerRef} className={className} style={{ flex: "1 1 auto" }}>
+    <div ref={containerRef} style={style} className={className}>
       <canvas
         ref={canvasRef}
-        style={{ display: "block", width: "100%", height: "100%", opacity }}
-        className="invert"
+        style={{ display: "block", width: "100%", height: "100%" }}
+        className="max-md:opacity-40"
       />
       <video
         ref={videoRef}
