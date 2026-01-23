@@ -1,5 +1,20 @@
 export const WHATSAPP_LINK = "https://chat.whatsapp.com/IiOKDp3DYAu3LstqB2lIhJ"
 
+export const getDeptName = (email: string) => {
+  return {
+    "1011": "ARCH",
+    "1021": "CHEM",
+    "1031": "CIVIL",
+    "1061": "CSE",
+    "1071": "EEE",
+    "1081": "ECE",
+    "1101": "ICE",
+    "1111": "MECH",
+    "1121": "MME",
+    "1141": "Prod"
+  }[email.slice(0, 4)] || email.split("@").shift();
+}
+
 export const TEAMS = [
   {
     id: "events",
@@ -96,6 +111,7 @@ export const TEAM_QUESTIONS: Record<string, Question[]> = {
         "Video Editing",
         "3D Design",
         "Digital Art",
+        "Web Development",
         "Others",
       ],
     },

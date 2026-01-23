@@ -3,7 +3,7 @@ import { utils, write } from "xlsx";
 import { db } from "@/lib/db";
 import { applications, responses, users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { TEAM_QUESTIONS } from "@/lib/constants";
+import { getDeptName, TEAM_QUESTIONS } from "@/lib/constants";
 
 const getWorkbook = async (team: string) => {
   const users = await loadData();
@@ -11,11 +11,12 @@ const getWorkbook = async (team: string) => {
   let rows: Record<string, any>[] = [];
 
   if (team === "all") {
-    rows = users.map((u) => {
+    rows = users.filter(u => u.prefs.length > 0).map((u) => {
       const row: any = {
         Name: u.name,
         Email: u.email,
         Phone: u.phone,
+        Dept: getDeptName(u.email),
         "Pref 1": u.prefs[0],
         "Pref 2": u.prefs[1],
         createdAt: String(u.createdAt),
@@ -28,12 +29,15 @@ const getWorkbook = async (team: string) => {
     const qs = TEAM_QUESTIONS[team];
 
     rows = users
-      .filter((u) => u.prefs.includes(team))
+      .filter((u) => Boolean(u.responses[team]))
       .map((u) => {
         const row: any = {
           Name: u.name,
           Email: u.email,
           Phone: u.phone,
+          Dept: getDeptName(u.email),
+          "Pref 1": u.prefs[0],
+          "Pref 2": u.prefs[1],
           createdAt: String(u.createdAt),
         };
         for (const q of qs) {
