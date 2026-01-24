@@ -17,7 +17,9 @@ const getWorkbook = async (team: string) => {
         Email: u.email,
         Phone: u.phone,
         Dept: getDeptName(u.email),
+        "Pref 1 Submitted": u.responses[u.prefs[0]] ? "YES" : "NO",
         "Pref 1": u.prefs[0],
+        "Pref 2 Submitted": u.responses[u.prefs[1]] ? "YES" : "NO",
         "Pref 2": u.prefs[1],
         createdAt: String(u.createdAt),
       };
