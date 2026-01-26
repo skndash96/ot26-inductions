@@ -108,7 +108,7 @@ export default function Hero() {
                 hour: "numeric",
                 minute: "2-digit",
                 hour12: true,
-              })}
+              })} IST
             </div>
           </div>
 
