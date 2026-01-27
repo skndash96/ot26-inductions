@@ -111,6 +111,11 @@ export default function TeamSelectionPage() {
               Since you are {user.email.slice(4, 6)}&apos;th batch, you are not eligible to apply. But feel free to enjoy the questionnaire!!
             </li>
           )}
+          {deadlinePassed && (
+            <li className="text-red-800 opacity-70">
+              Deadline Passed. You cannot apply anymore. Contact us if you need help.
+            </li>
+          )}
         </ul>
 
         {/* Phone */}
@@ -208,7 +213,7 @@ export default function TeamSelectionPage() {
           }
           className="font-semibold disabled:opacity-30 disabled:cursor-not-allowed"
         >
-          {saving ? "Saving…" : "Continue →"}
+          {saving ? "Saving…" : deadlinePassed ? "Deadline Passed" : "Continue →"}
         </button>
       </nav>
     </main>

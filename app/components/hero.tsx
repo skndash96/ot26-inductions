@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { DEADLINE } from "@/lib/constants";
+import { isDeadlinePassed } from "../../lib/constants";
 
 const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
 const TARGET = "ORIENTATION";
@@ -101,14 +102,17 @@ export default function Hero() {
             <span className="text-neutral-500 uppercase tracking-widest">
               Deadline
             </span>
-            <div className="font-medium">
-              {DEADLINE.toLocaleDateString('en-US', {
-                day: "numeric",
-                month: "long",
-                hour: "numeric",
-                minute: "2-digit",
-                hour12: true,
-              })} IST
+            <div className={"font-medium"}>
+              <span className={isDeadlinePassed() ? "line-through" : ""}>
+                {DEADLINE.toLocaleDateString('en-US', {
+                  day: "numeric",
+                  month: "long",
+                  hour: "numeric",
+                  minute: "2-digit",
+                  hour12: true,
+                })} IST
+              </span>{' '}
+              {isDeadlinePassed() && "Expired"}
             </div>
           </div>
 
